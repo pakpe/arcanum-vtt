@@ -7,6 +7,7 @@ var cronicas := preload("res://cronicas.gd").new()
 var diario := preload("res://diario.gd").new()
 var capas := preload("res://capas.gd").new()
 var efectos := preload("res://efectos.gd").new()
+var edicion := preload("res://edicion_tablero.gd").new(self)
 var panel_chat := preload("res://panel_chat.gd").new()
 var panel_red := preload("res://panel_red.gd").new()
 var red := preload("res://red.gd").new()
@@ -319,6 +320,7 @@ func seleccionar(i: int) -> void:
 		aviso.text = "Clic en el mapa para colocar a " + catalogo.actors[id].name + "  ·  Esc para cancelar"
 
 func cancelar() -> void:
+	edicion.pendiente = false
 	eventos.hide()
 	eventos.dibujando = false
 	eventos.editando = null
@@ -378,6 +380,7 @@ func abrir(id: String, partida := {}) -> bool:
 			return false
 		textura = ImageTexture.create_from_image(img)
 	else: textura = load("res://assets/" + item.path)
+	edicion.limpiar(not partida.is_empty())
 	biblioteca.limpiar_arte()
 	proyeccion.salir_combate()
 	if not partida.is_empty():
@@ -602,6 +605,7 @@ func entrada(event: InputEvent) -> void:
 	if mercado.visible and event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT: return
 	if encuentros.visible and encuentros.entrada(event): return
 	if viajes.visible and viajes.entrada(event): return
+	if (capas.visible or efectos.visible) and edicion.entrada(event): return
 	if capas.visible and capas.entrada(event): return
 	if efectos.visible and efectos.entrada(event): return
 	if magia.visible and magia.entrada(event): return
@@ -695,6 +699,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		return
 	if get_viewport().gui_get_focus_owner() is LineEdit or get_viewport().gui_get_focus_owner() is TextEdit: return
 	if viajes.visible and viajes.tecla(e): return
+	if (capas.visible or efectos.visible) and edicion.tecla(e): return
 	if editando and e.ctrl_pressed and e.keycode == KEY_Z:
 		deshacer_niebla()
 		return

@@ -18,6 +18,7 @@ var texturas := {}
 var pendiente := -1
 var arrastre := false
 var offset := Vector2.ZERO
+var paso_arrastre := {}
 
 static func numero(v: Variant,a: float,b: float) -> bool:
 	return (v is float or v is int) and v>=a and v<=b
@@ -78,14 +79,19 @@ func construir(mesa) -> void:
 	ajustes.add_child(texto)
 	texto.text_changed.connect(func(v):
 		if seleccionado.get("tipo")!=5: return
+		if seleccionado.get("texto","")==v: return
+		var paso: Dictionary = m.edicion.preparar("entorno",seleccionado)
 		seleccionado.texto = v
+		m.edicion.registrar(paso)
 		m.marcar())
 	capa.columns = 3
 	capa.opciones(DESTINOS)
 	capa.item_selected.connect(func(i):
+		var paso: Dictionary = m.edicion.preparar("entorno",seleccionado)
 		seleccionado.capa = DESTINOS[i]
 		mostrar(true,seleccionado.capa)
-		elegir(seleccionado))
+		elegir(seleccionado)
+		m.edicion.registrar(paso))
 	ajustes.add_child(capa)
 	for par in [[tam,"Tamaño",.4,6.,.1],[giro,"Giro",0.,360.,5.]]:
 		var h = m.fila(ajustes)
@@ -102,6 +108,7 @@ func construir(mesa) -> void:
 	m.expandir(m.boton(orden,"Al fondo",ordenar.bind(false)))
 	m.boton(ajustes,"Aplicar efectos",efecto)
 	m.boton(ajustes,"Retirar",retirar)
+	m.edicion.construir(self)
 	m.boton(self,"Volver a la mesa",m.cancelar)
 
 func objetos() -> Array:
@@ -131,6 +138,7 @@ func cancelar() -> void:
 	hide()
 	pendiente = -1
 	arrastre = false
+	paso_arrastre = {}
 	seleccionado = {}
 
 func elegir(obj: Dictionary) -> void:
@@ -149,6 +157,7 @@ func elegir(obj: Dictionary) -> void:
 	if obj.is_empty(): lista.text = "Seleccionar objeto…"
 	ajustes.visible = not obj.is_empty()
 	m.marcas.queue_redraw()
+	m.edicion.actualizar()
 	if obj.is_empty(): return
 	var nota: bool = obj.tipo==5
 	for c in ajustes.get_children(): c.visible = not nota
@@ -171,7 +180,9 @@ func iniciar(i: int) -> void:
 
 func modificar(v: float,k: String) -> void:
 	if seleccionado.is_empty(): return
+	var paso: Dictionary = m.edicion.preparar("entorno",seleccionado)
 	seleccionado[k] = v
+	m.edicion.registrar(paso)
 	m.marcar()
 
 func quitar_seleccion() -> void:
@@ -181,16 +192,21 @@ func quitar_seleccion() -> void:
 			return
 
 func ordenar(frente: bool) -> void:
+	if seleccionado.is_empty(): return
+	var paso: Dictionary = m.edicion.preparar("entorno",seleccionado)
 	quitar_seleccion()
 	if frente: objetos().append(seleccionado)
 	else: objetos().push_front(seleccionado)
 	elegir(seleccionado)
+	m.edicion.registrar(paso)
 	m.marcar()
 
 func retirar() -> void:
 	if seleccionado.is_empty(): return
+	var paso: Dictionary = m.edicion.preparar("entorno",seleccionado)
 	quitar_seleccion()
 	elegir({})
+	m.edicion.registrar(paso)
 	m.marcar()
 
 func efecto() -> void:
@@ -227,8 +243,12 @@ func entrada(e: InputEvent) -> bool:
 		m.marcar()
 		return true
 	if not e is InputEventMouseButton or e.button_index!=MOUSE_BUTTON_LEFT: return false
+	if not e.pressed:
+		if arrastre and not paso_arrastre.is_empty(): m.edicion.registrar(paso_arrastre)
+		arrastre = false
+		paso_arrastre = {}
+		return true
 	arrastre = false
-	if not e.pressed: return true
 	texto.release_focus()
 	var uv: Vector2 = (e.position-m.origen)/m.dimensiones()
 	if not Rect2(Vector2.ZERO,Vector2.ONE).has_point(uv): return true
@@ -236,15 +256,18 @@ func entrada(e: InputEvent) -> bool:
 		var obj := {"tipo":pendiente,"x":uv.x,"y":uv.y}
 		if pendiente==5: obj.merge({"capa":"Notas privadas","texto":""})
 		else: obj.merge({"capa":"Superior" if pendiente==4 else "Objetos","tam":Arte.TAM[pendiente],"giro":0.0})
+		var paso: Dictionary = m.edicion.preparar("entorno",obj)
 		if not m.escena.has("entorno"): m.escena.entorno = []
 		objetos().append(obj)
 		mostrar(true,obj.capa)
+		m.edicion.registrar(paso)
 		elegir(obj)
 		if obj.tipo==5: texto.grab_focus()
 	else:
 		elegir(buscar(e.position,["Notas privadas","Superior","Objetos","Fondo"]))
 		if not seleccionado.is_empty():
 			arrastre = true
+			paso_arrastre = m.edicion.preparar("entorno",seleccionado)
 			offset = m.origen+posicion(seleccionado)*m.factor()-e.position
 	return true
 

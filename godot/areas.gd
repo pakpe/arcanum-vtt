@@ -49,10 +49,12 @@ func refrescar() -> void:
 	lista.select(elegido)
 
 func retirar(obj: Dictionary) -> void:
+	var paso: Dictionary = m.edicion.preparar("areas",obj)
 	for i in datos().size():
 		if is_same(obj,datos()[i]):
 			datos().remove_at(i)
 			break
+	m.edicion.registrar(paso)
 	m.efectos.seleccionar("",{})
 	m.marcar()
 
@@ -130,9 +132,11 @@ func entrada(e: InputEvent) -> bool:
 		if not valida({"areas":[a]}):
 			m.aviso.text = "Dibujá un área más amplia sin cruzar el trazo."
 			return true
+		var paso: Dictionary = m.edicion.preparar("areas",a)
 		if not m.escena.has("areas"): m.escena.areas = []
 		datos().append(a)
 		m.capas.mostrar(true,"Áreas")
+		m.edicion.registrar(paso)
 		m.efectos.seleccionar("areas",a)
 	return true
 

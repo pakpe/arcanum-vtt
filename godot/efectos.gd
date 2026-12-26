@@ -57,6 +57,7 @@ func construir(mesa) -> void:
 	m.expandir(llave)
 	m.boton(controles,"Retirar puerta",retirar)
 	m.ui.ayuda(self,"Las puertas cerradas bloquean la luz y la visión dinámica. La niebla manual se conserva.")
+	m.edicion.construir(self)
 	m.boton(self,"Volver a la mesa",m.cancelar)
 
 func abrir() -> void:
@@ -115,6 +116,7 @@ func refrescar() -> void:
 	for k in botones:
 		botones[k].disabled = (clase=="" and not pintar) or (k=="" and not objetivo.has(CAMPO))
 		if k!="": botones[k].set_pressed_no_signal((areas.pincel if pintar else objetivo.get(CAMPO,""))==k)
+	m.edicion.actualizar()
 
 func actualizar() -> void:
 	hay_efectos = false
@@ -138,9 +140,11 @@ func aplicar(efecto: String) -> void:
 	if clase=="areas" and efecto=="":
 		areas.retirar(objetivo)
 		return
+	var paso: Dictionary = m.edicion.preparar(clase,objetivo) if clase in ["entorno","areas","puertas","cofres"] else {}
 	if efecto=="": objetivo.erase(CAMPO)
 	elif COLORES.has(efecto): objetivo[CAMPO] = efecto
 	else: return
+	m.edicion.registrar(paso)
 	refrescar()
 	m.marcar()
 
@@ -165,16 +169,20 @@ func alternar() -> void:
 
 func bloquear() -> void:
 	if clase!="puertas" or objetivo.abierta: return
+	var paso: Dictionary = m.edicion.preparar("puertas",objetivo)
 	objetivo.bloqueada = not objetivo.bloqueada
+	m.edicion.registrar(paso)
 	refrescar()
 	m.marcar()
 
 func retirar() -> void:
 	if clase!="puertas": return
+	var paso: Dictionary = m.edicion.preparar("puertas",objetivo)
 	for i in puertas().size():
 		if is_same(puertas()[i],objetivo):
 			puertas().remove_at(i)
 			break
+	m.edicion.registrar(paso)
 	seleccionar("",{})
 	m.marcar()
 
@@ -235,8 +243,10 @@ func entrada(e: InputEvent) -> bool:
 				return true
 			ajustar_al_muro()
 			var p := {"tramo":[inicio.x,inicio.y,fin.x,fin.y],"abierta":false,"bloqueada":true}
+			var paso: Dictionary = m.edicion.preparar("puertas",p)
 			if not m.luz.datos.has("puertas"): m.luz.datos.puertas = []
 			puertas().append(p)
+			m.edicion.registrar(paso)
 			seleccionar("puertas",p)
 			m.marcar()
 		return true

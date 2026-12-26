@@ -61,7 +61,7 @@ func construir(mesa) -> void:
 	rehacer = m.boton(fila,"Rehacer",revertir.bind(true))
 	for b in [deshacer,rehacer]:
 		m.expandir(b)
-		b.tooltip_text = "Movimientos del grupo en este mapa"
+		b.tooltip_text = "Movimientos y copias del grupo en este mapa"
 	add_child(HSeparator.new())
 	m.ui.etiqueta(self,"Destino del grupo",15,m.ORO)
 	destinos.fit_to_longest_item = false
@@ -121,6 +121,9 @@ func actualizar() -> void:
 func tecla(e: InputEventKey) -> bool:
 	if e.keycode==KEY_DELETE: return true
 	if not e.ctrl_pressed: return false
+	if accion in ["arrastre","marco"] and e.keycode in [KEY_C,KEY_V,KEY_D,KEY_Z,KEY_Y]:
+		m.aviso.text = "Terminá el arrastre antes de editar el grupo."
+		return true
 	match e.keycode:
 		KEY_C: copiar()
 		KEY_V: pegar()
@@ -209,6 +212,13 @@ func revertir(redo: bool) -> void:
 	var pila := futuros if redo else historial
 	if pila.is_empty(): return
 	var paso = pila.back()
+	if paso is Dictionary:
+		revertir_insercion(paso,redo)
+		return
+	for i in paso[0]:
+		if i<0 or i>=m.escena.fichas.size():
+			m.aviso.text = "Las fichas cambiaron desde el movimiento."
+			return
 	var actuales := indices
 	indices = paso[0].duplicate()
 	if puntos()!=paso[1 if redo else 2]:
@@ -220,6 +230,29 @@ func revertir(redo: bool) -> void:
 	else: futuros.append(paso)
 	posiciones = paso[2 if redo else 1]
 	mover(Vector2.ZERO)
+	actualizar()
+	m.marcar()
+
+func revertir_insercion(paso: Dictionary,redo: bool) -> void:
+	var esperado: String = paso.antes if redo else paso.despues
+	if JSON.stringify(m.escena.fichas)!=esperado or JSON.stringify(m.escena.combate)!=paso.combate:
+		m.aviso.text = "Las fichas o el combate cambiaron desde la copia."
+		return
+	if not redo:
+		for i in paso.objetos.size():
+			if not is_same(m.escena.fichas[paso.base+i],paso.objetos[i]):
+				m.aviso.text = "Las fichas cambiaron desde la copia."
+				return
+	var pila := futuros if redo else historial
+	pila.pop_back()
+	if redo:
+		for f in paso.objetos: m.escena.fichas.append(f)
+		indices = range(paso.base,paso.base+paso.objetos.size())
+		historial.append(paso)
+	else:
+		m.escena.fichas.resize(paso.base)
+		indices.clear()
+		futuros.append(paso)
 	actualizar()
 	m.marcar()
 
@@ -279,8 +312,10 @@ func duplicar() -> void:
 	var paso: float = m.config.paso/m.mapa.get_width() if m.config.iman else 2.3*m.radio()/m.dimensiones().x
 	insertar(grupo,p+Vector2.RIGHT*paso*signf(0.50001-p.x))
 
-func insertar(grupo: Array,llegada: Vector2) -> void:
+func insertar(grupo: Array,llegada: Vector2,registrar := true) -> void:
 	var base: int = m.escena.fichas.size()
+	var antes := JSON.stringify(m.escena.fichas)
+	var combate := JSON.stringify(m.escena.combate)
 	remapear(grupo,range(grupo.size()),base)
 	var ocupadas := {}
 	for otra in m.escena.fichas:
@@ -301,6 +336,10 @@ func insertar(grupo: Array,llegada: Vector2) -> void:
 	futuros.clear()
 	actualizar()
 	m.marcar()
+	if registrar:
+		historial.append({"base":base,"objetos":grupo.duplicate(),"antes":antes,"despues":JSON.stringify(m.escena.fichas),"combate":combate})
+		if historial.size()>30: historial.pop_front()
+		actualizar()
 
 func buscar_hueco(f: Dictionary,lugar: Vector2,ocupadas: Dictionary) -> void:
 	var paso: float = m.config.paso if m.config.iman else 2.2*m.radio()/m.factor()
@@ -339,7 +378,7 @@ func viajar(id: String,punto_destino: Array) -> void:
 	conservar(origen,restantes)
 	m.panel_combate.atacante = -1
 	abrir()
-	insertar(grupo,Vector2(punto_destino[0],punto_destino[1]))
+	insertar(grupo,Vector2(punto_destino[0],punto_destino[1]),false)
 	m.aviso.text = "Traslado completado · %d fichas"%grupo.size()
 
 func conservar(origen: Dictionary,restantes: Array) -> void:

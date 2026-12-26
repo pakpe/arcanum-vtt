@@ -60,6 +60,27 @@ func probar() -> void:
 	clic(m.origen+m.dimensiones()*Vector2(0.5,0.7),true)
 	assert(v.indices==[3,4] and not m.escena.fichas[3].has("control"))
 	assert(m.escena.fichas[3].recursos.concentracion.objetivos==[4])
+	var ficha_copiada: Dictionary = m.escena.fichas[3]
+	v.revertir(false)
+	assert(m.escena.fichas.size()==3 and v.indices.is_empty())
+	v.revertir(true)
+	assert(m.escena.fichas.size()==5 and is_same(m.escena.fichas[3],ficha_copiada))
+	assert(m.escena.fichas[3].recursos.concentracion.objetivos==[4])
+	var pg_copia = ficha_copiada.pg
+	ficha_copiada.pg = 0
+	v.revertir(false)
+	assert(m.escena.fichas.size()==5 and m.aviso.text.contains("cambiaron"))
+	ficha_copiada.pg = pg_copia
+	v.indices = [3,4]
+	v.actualizar()
+	v.duplicar()
+	assert(m.escena.fichas.size()==7)
+	v.revertir(false)
+	assert(m.escena.fichas.size()==5)
+	v.revertir(true)
+	assert(m.escena.fichas.size()==7)
+	v.revertir(false)
+	assert(m.escena.fichas.size()==5)
 	m.combate.iniciar()
 	v.indices = [0,2]
 	v.actualizar()
