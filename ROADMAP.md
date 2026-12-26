@@ -6,7 +6,7 @@ El objetivo es preparar, dirigir y trasladar una campaña completa desde la apli
 
 Las casillas marcadas indican funciones implementadas en Godot. Las abiertas indican trabajo pendiente o una prueba que todavía hay que realizar. La etapa 0 está entregada, la etapa 1 está validada en una simulación de instalación limpia, las etapas 2 y 3 tienen sus funciones implementadas y la etapa 4 ya permite jugar en red local con invitaciones individuales. Se mantienen los valores actuales de las cuatro fichas revisadas.
 
-**Etapa 5 en curso.** Autoguardado y recuperación implementados. El siguiente bloque es la continuidad entre mapas. Las tres validaciones físicas quedan aplazadas y no bloquean esta etapa.
+**Etapa 5 en curso.** Autoguardado, continuidad entre mapas, encuentros, equipamiento, eventos, registro de sesiones y misiones implementados. El siguiente bloque del diario es el registro de PNJ y relaciones. Las tres validaciones físicas quedan aplazadas y no bloquean esta etapa.
 
 | Área | Disponible | Falta o requiere atención |
 |---|---|---|
@@ -134,8 +134,8 @@ La importación ya usaba el mayor de los dos valores de PG para evitar que los a
 
 ### 5.5 · Diario de campaña
 
-- [ ] Registrar sesiones en orden cronológico, calendario, paso del tiempo y resumen de la última sesión.
-- [ ] Gestionar misiones principales y secundarias con objetivos activos, completados y fallidos.
+- [x] Registrar sesiones en orden cronológico, calendario gregoriano, paso del tiempo y resumen de la última sesión. El diario privado se guarda con la partida y se traslada al incluir partidas en el ZIP.
+- [x] Gestionar misiones principales y secundarias con objetivos activos, completados y fallidos. Guardar la información privada con la partida e incluirla al exportar partidas en el ZIP.
 - [ ] Mantener un registro de PNJ conocidos y relaciones entre personajes y facciones. Separar la información privada de la compartida.
 
 ### 5.6 · Seguridad y comodidad del máster

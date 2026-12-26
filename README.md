@@ -1,5 +1,15 @@
 # Arcanum para Godot
 
+### Diario de campaña
+
+Abrí **Diario de campaña** en la barra lateral. El diario es privado del máster y pertenece a la partida completa, no a un mapa. Elegí día, mes y año y pulsá **Fijar fecha**, o usá **Avanzar un día**. El calendario sigue las reglas gregorianas, incluidos los años bisiestos; admite años del 1 al 9999.
+
+Pulsá **+ Nueva sesión**, escribí un título y un resumen y elegí **Guardar sesión**. Se registra con la fecha actual de campaña y aparece en orden cronológico; el panel muestra la última sesión. Para corregirla, seleccionala, editá su contenido y guardala. **Eliminar** pide confirmación. Cada partida admite hasta 500 sesiones, con resúmenes de hasta 12 000 caracteres.
+
+Los cambios se conservan al guardar la partida o mediante el autoguardado configurado. Para trasladar el diario, marcá **Incluir partidas en ZIP** al exportar la historia. Los diarios contienen notas privadas del máster: compartí ese ZIP solo con quienes deban verlas. Las partidas anteriores se abren con el diario vacío.
+
+En **Misiones**, dentro del diario, creá misiones principales o secundarias con una descripción privada y estado activo, completado o fallido. Guardá primero la misión y añadí sus objetivos; cada objetivo tiene su propio estado. Seleccioná una misión u objetivo para editarlos, y usá los botones de eliminación para retirarlos con confirmación. Guardá las ediciones de cada formulario antes de cambiar de selección y guardá la partida para conservarlas. El diario admite hasta 200 misiones y 50 objetivos por misión; viajan con las partidas incluidas en el ZIP.
+
 Abrí **Biblioteca** junto al zoom para importar mapas, retratos, ilustraciones y audio. **Abrir carpeta** muestra las copias guardadas por categoría. **Archivar** permite quitar un recurso del listado y recuperarlo desde **Archivados**. Si falta un archivo, elegí la historia y usá **Volver a vincular**.
 
 [Estado del proyecto, guía de la biblioteca y roadmap](ROADMAP.md)

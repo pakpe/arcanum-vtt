@@ -1,6 +1,7 @@
 extends SceneTree
 
 var dir := "res://.godot/personajes_%d"%Time.get_ticks_usec()
+var directorio_temporal := dir
 
 func _initialize() -> void:
 	call_deferred("probar")
@@ -95,3 +96,6 @@ func probar() -> void:
 		root.get_texture().get_image().save_png("res://.godot/ui_personajes.png")
 	print("PERSONAJES OK")
 	quit()
+
+func _finalize() -> void:
+	preload("res://tests/limpieza_temporal.gd").limpiar(directorio_temporal)

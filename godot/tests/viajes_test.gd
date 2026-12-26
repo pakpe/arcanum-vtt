@@ -1,5 +1,7 @@
 extends SceneTree
 
+var directorio_temporal := ""
+
 var m
 func _initialize() -> void:
 	call_deferred("probar")
@@ -14,7 +16,8 @@ func clic(p: Vector2,abajo: bool,ctrl := false) -> void:
 
 func probar() -> void:
 	m = load("res://mesa.tscn").instantiate()
-	m.biblioteca.base = "res://.godot/viajes_%d"%Time.get_ticks_usec()
+	directorio_temporal = "res://.godot/viajes_%d"%Time.get_ticks_usec()
+	m.biblioteca.base = directorio_temporal
 	root.add_child(m)
 	for i in 5: await process_frame
 	var v = m.viajes
@@ -94,3 +97,7 @@ func probar() -> void:
 	assert(not m.archivos.valida(m.datos))
 	print("VIAJES OK")
 	quit()
+
+func _finalize() -> void:
+	if not directorio_temporal.is_empty():
+		preload("res://tests/limpieza_temporal.gd").limpiar(directorio_temporal)

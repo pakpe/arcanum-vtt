@@ -2,6 +2,7 @@ extends SceneTree
 
 const Paquete = preload("res://paquete.gd")
 var base := "res://.godot/zip_%d"%Time.get_ticks_usec()
+var directorio_temporal := base
 
 func crear(path: String,duplicado: bool,color: Color) -> void:
 	var zip := ZIPPacker.new()
@@ -40,3 +41,5 @@ func _initialize() -> void:
 	assert(Paquete.importar(base,path)=="")
 	print("ZIP OK")
 	quit()
+func _finalize() -> void:
+	preload("res://tests/limpieza_temporal.gd").limpiar(directorio_temporal)

@@ -1,6 +1,7 @@
 extends SceneTree
 
 var dir := "res://.godot/biblioteca_%d"%Time.get_ticks_usec()
+var directorio_temporal := dir
 
 func _initialize() -> void:
 	call_deferred("probar")
@@ -163,6 +164,24 @@ func probar() -> void:
 	assert(m.eliminadas.item_count==1 and not m.archivos.destruir(m.archivos.ruta(7)))
 	m.seleccionar_campana()
 	assert(m.slots.item_count==6)
+	m.diario.abrir()
+	m.diario.dia.value = 29
+	m.diario.mes.value = 2
+	m.diario.anio.value = 2024
+	m.diario.fijar_fecha()
+	m.diario.titulo.text = "La torre"
+	m.diario.resumen.text = "Hallamos una entrada secreta."
+	m.diario.guardar_sesion()
+	var misiones = m.diario.misiones
+	misiones.nombre.text = "El santuario"
+	misiones.tipo.select(1)
+	misiones.guardar_mision()
+	for i in 3:
+		misiones.nuevo_objetivo()
+		misiones.texto_objetivo.text = "Objetivo %d" % i
+		misiones.estado_objetivo.select(i)
+		misiones.guardar_objetivo()
+	assert(m.archivos.guardar(1,m.datos))
 	b.abrir()
 	assert(paquete.exportar(dir,b.historia,dir+"/completo.zip",true))
 	assert(paquete.exportar(dir,b.historia,dir+"/viaje.zip"))
@@ -194,6 +213,13 @@ func probar() -> void:
 	m.campanas.item_selected.emit(b.buscar_historia(completa))
 	assert(m.ui.partida.visible and b.historia==completa)
 	var guardada: Dictionary = m.archivos.cargar(1)
+	assert(guardada.diario.fecha.dia==29 and guardada.diario.fecha.mes==2 and guardada.diario.fecha.anio==2024)
+	assert(guardada.diario.sesiones.size()==1 and guardada.diario.sesiones[0].resumen=="Hallamos una entrada secreta.")
+	assert(guardada.diario.misiones.size()==1 and guardada.diario.misiones[0].tipo=="secundaria")
+	assert(guardada.diario.misiones[0].objetivos.size()==3)
+	assert(guardada.diario.misiones[0].objetivos[0].estado=="activa")
+	assert(guardada.diario.misiones[0].objetivos[1].estado=="completada")
+	assert(guardada.diario.misiones[0].objetivos[2].estado=="fallida")
 	assert(guardada.historia==completa and guardada.mapa!=id and m.archivos.cargar(7).mapa==guardada.mapa)
 	assert(m.archivos.cargar(7).nombre=="El último portal" and m.archivos.cargar(2).is_empty())
 	m.restaurar(guardada)
@@ -218,3 +244,6 @@ func probar() -> void:
 		m.alternar_visor()
 	print("BIBLIOTECA OK")
 	quit()
+
+func _finalize() -> void:
+	preload("res://tests/limpieza_temporal.gd").limpiar(directorio_temporal)

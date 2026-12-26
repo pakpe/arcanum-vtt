@@ -1,5 +1,7 @@
 extends SceneTree
 
+var directorio_temporal := ""
+
 const Eq = preload("res://equipo.gd")
 const P = preload("res://paquete.gd")
 const R = preload("res://reglas.gd")
@@ -19,7 +21,8 @@ func poner(h,id: String) -> void:
 func probar() -> void:
 	var m = preload("res://mesa.tscn").instantiate()
 	var b = m.biblioteca
-	b.base = "res://.godot/armeria_%d"%Time.get_ticks_usec()
+	directorio_temporal = "res://.godot/armeria_%d"%Time.get_ticks_usec()
+	b.base = directorio_temporal
 	root.add_child(m)
 	for i in 5: await process_frame
 	b.abrir()
@@ -123,3 +126,7 @@ func probar() -> void:
 	assert(R.leer(b.base+"/Ensayo")==b.reglas())
 	print("ARMERIA OK")
 	quit()
+
+func _finalize() -> void:
+	if not directorio_temporal.is_empty():
+		preload("res://tests/limpieza_temporal.gd").limpiar(directorio_temporal)

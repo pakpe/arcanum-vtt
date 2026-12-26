@@ -1,5 +1,7 @@
 extends SceneTree
 
+var directorio_temporal := ""
+
 const P = preload("res://paquete.gd")
 
 func _initialize() -> void:
@@ -8,7 +10,8 @@ func _initialize() -> void:
 func probar() -> void:
 	var m = preload("res://mesa.tscn").instantiate()
 	var b = m.biblioteca
-	b.base = "res://.godot/permisos_%d"%Time.get_ticks_usec()
+	directorio_temporal = "res://.godot/permisos_%d"%Time.get_ticks_usec()
+	b.base = directorio_temporal
 	root.add_child(m)
 	for i in 4: await process_frame
 	var r = m.permisos
@@ -127,3 +130,7 @@ func probar() -> void:
 	assert(importada.participantes[jugador].rol=="jugador" and m.archivos.valida(importada))
 	print("PERMISOS OK")
 	quit()
+
+func _finalize() -> void:
+	if not directorio_temporal.is_empty():
+		preload("res://tests/limpieza_temporal.gd").limpiar(directorio_temporal)

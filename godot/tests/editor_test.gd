@@ -1,5 +1,7 @@
 extends SceneTree
 
+var directorio_temporal := ""
+
 const P = preload("res://paquete.gd")
 const R = preload("res://reglas.gd")
 var m
@@ -10,7 +12,8 @@ func _initialize() -> void:
 func probar() -> void:
 	m = preload("res://mesa.tscn").instantiate()
 	var b = m.biblioteca
-	b.base = "res://.godot/editor_%d"%Time.get_ticks_usec()
+	directorio_temporal = "res://.godot/editor_%d"%Time.get_ticks_usec()
+	b.base = directorio_temporal
 	root.add_child(m)
 	for i in 5: await process_frame
 	b.abrir()
@@ -122,3 +125,7 @@ func probar() -> void:
 	assert(R.leer(b.base+"/Ensayo")==b.reglas())
 	print("EDITOR OK")
 	quit()
+
+func _finalize() -> void:
+	if not directorio_temporal.is_empty():
+		preload("res://tests/limpieza_temporal.gd").limpiar(directorio_temporal)

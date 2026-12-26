@@ -66,6 +66,7 @@ func valida(d: Variant) -> bool:
 	if not d is Dictionary or d.get("version") != 1 or not d.get("escenas") is Dictionary:
 		return false
 	if not preload("res://permisos.gd").valida(d): return false
+	if d.has("diario") and not preload("res://diario.gd").valida(d.diario): return false
 	if d.has("nombre") and (not d.nombre is String or d.nombre.strip_edges()=="" or d.nombre.length()>80 or d.nombre.contains("\n") or d.nombre.contains("\r")): return false
 	if not d.get("mapa") is String or not d.escenas.has(d.mapa):
 		return false

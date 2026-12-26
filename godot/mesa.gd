@@ -4,6 +4,7 @@ var hoja := preload("res://hoja.gd").new()
 var biblioteca := preload("res://biblioteca.gd").new()
 var mezcla := preload("res://mezcla.gd").new()
 var cronicas := preload("res://cronicas.gd").new()
+var diario := preload("res://diario.gd").new()
 var capas := preload("res://capas.gd").new()
 var efectos := preload("res://efectos.gd").new()
 var panel_chat := preload("res://panel_chat.gd").new()
@@ -231,6 +232,8 @@ func interfaz() -> void:
 	crear_niebla()
 	lateral.add_child(cronicas)
 	cronicas.construir(self)
+	lateral.add_child(diario)
+	diario.construir(self)
 	lateral.add_child(capas)
 	capas.construir(self)
 	lateral.add_child(viajes)
@@ -322,6 +325,7 @@ func cancelar() -> void:
 	encuentros.cerrar()
 	viajes.cerrar()
 	cronicas.hide()
+	diario.hide()
 	mezcla.hide()
 	capas.cancelar()
 	efectos.cancelar()
@@ -685,7 +689,7 @@ func _input(e: InputEvent) -> void:
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	if not e.pressed or e.echo or filtro.has_focus(): return
-	if cronicas.visible and e.ctrl_pressed and e.keycode==KEY_S:
+	if (cronicas.visible or diario.visible) and e.ctrl_pressed and e.keycode==KEY_S:
 		guardar()
 		return
 	if get_viewport().gui_get_focus_owner() is LineEdit or get_viewport().gui_get_focus_owner() is TextEdit: return
@@ -702,7 +706,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 			if capas.visible:
 				capas.retirar()
 				return
-			if efectos.visible or cronicas.visible or mezcla.visible or encuentros.visible or mercado.visible: return
+			if efectos.visible or cronicas.visible or diario.visible or mezcla.visible or encuentros.visible or mercado.visible: return
 			if panel_luz.visible: borrar_luz()
 			elif not editando and not panel_combate.visible and not magia.visible and not estados.visible and not recursos.visible: quitar()
 		KEY_S:

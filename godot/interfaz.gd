@@ -25,6 +25,7 @@ const ACCIONES := {
 	"luz":["Iluminación","M12 2c1 6-6 7-3 12 2-1 4-3 5-6 3 2 6 5 5 9a7.5 7.5 0 0 1-14-2c0-4 2-7 7-13z M12 15q-5 6 0 7 5-1 0-7z"],
 	"niebla":["Niebla de guerra","M3 12a4 4 0 0 1 3-6 6.2 6.2 0 0 1 12 2 4 4 0 0 1 3 4 M2 15h13 M18 15h4 M5 19h15 M2 22h9"],
 	"mezcla":["Mezcla de audio","M5 3v5 M5 14v7 M12 3v11 M12 20v1 M19 3v2 M19 11v10 M2 8h6v6H2z M9 14h6v6H9z M16 5h6v6h-6z"],
+	"diario":["Diario de campaña","M4 3H20V21H4z M8 2V6 M16 2V6 M4 9H20 M8 13H16 M8 17H16"],
 	"cronicas":["Crónicas","M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15 M5 8l4 1 M5 12l4 1 M15 9l4-1 M15 13l4-1"],
 	"visor":["Jugadores","M2 4h20v13H2z M12 17v4 M7 21h10 M9 8l6 3-6 3z"],
 	"partida":["Partida","M4 3h13l4 4v14H3V3z M7 3v6h9V3 M7 21v-8h10v8 M13 6h.2"]
@@ -260,7 +261,7 @@ func construir(mesa) -> void:
 		"eventos":m.eventos.abrir,
 		"estados":m.estados.abrir,"recursos":m.recursos.abrir,
 		"capas":m.capas.abrir,"efectos":m.efectos.abrir,"luz":m.abrir_luces,"niebla":m.abrir_niebla,
-		"mezcla":m.mezcla.abrir,"cronicas":m.cronicas.abrir,"visor":abrir_extra.bind("visor"),"partida":abrir_extra.bind("partida")}
+		"mezcla":m.mezcla.abrir,"diario":m.diario.abrir,"cronicas":m.cronicas.abrir,"visor":abrir_extra.bind("visor"),"partida":abrir_extra.bind("partida")}
 	foco.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	foco.add_theme_stylebox_override("panel",caja(Color("383139"),Color("87684d"),10,0))
 

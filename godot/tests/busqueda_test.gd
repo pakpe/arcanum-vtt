@@ -2,6 +2,7 @@ extends SceneTree
 
 const Paquete = preload("res://paquete.gd")
 var dir := "res://.godot/busqueda_%d"%Time.get_ticks_usec()
+var directorio_temporal := dir
 
 func _initialize() -> void:
 	call_deferred("probar")
@@ -120,3 +121,5 @@ func probar() -> void:
 	assert(not b.ocultos.has(id) and m.ui.filas.get_child_count()==2)
 	print("BUSQUEDA OK")
 	quit()
+func _finalize() -> void:
+	preload("res://tests/limpieza_temporal.gd").limpiar(directorio_temporal)
