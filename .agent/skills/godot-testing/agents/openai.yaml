@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · Pruebas y diagnóstico"
+  short_description: "Desarrollo en Godot · Pruebas y diagnóstico"
+  default_prompt: "Usá $godot-testing para trabajar en pruebas y diagnóstico y verificar el resultado."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · Interfaz y localización"
+  short_description: "Desarrollo en Godot · Interfaz y localización"
+  default_prompt: "Usá $godot-ui para trabajar en interfaz y localización y verificar el resultado."

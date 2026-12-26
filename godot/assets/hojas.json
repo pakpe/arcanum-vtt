@@ -1,0 +1,499 @@
+{
+    "aren": {
+        "name": "Nocver",
+        "clase": "Wizard",
+        "nivel": 1,
+        "raza": "",
+        "hp": 8,
+        "ac": 12,
+        "armadura": "Sin armadura",
+        "rasgos": [
+            "Arcana",
+            "Investigation",
+            "Perception",
+            "Survival",
+            "Mapa Vivo — Aren percibe el entorno como un mapa mental dinámico, comprendiendo la disposición del espacio, rutas y puntos clave en tiempo real."
+        ],
+        "items": [
+            [
+                "Bastón arcano",
+                1
+            ],
+            [
+                "Libro de hechizos con mapas y diagramas",
+                1
+            ],
+            [
+                "Instrumentos de cartografía",
+                1
+            ],
+            [
+                "Pergaminos de rutas y anotaciones",
+                1
+            ],
+            [
+                "Mochila de explorador",
+                1
+            ],
+            [
+                "Raciones básicas",
+                1
+            ],
+            [
+                "SARASA",
+                1
+            ]
+        ],
+        "fue": 8,
+        "dex": 14,
+        "con": 12,
+        "int": 16,
+        "sab": 14,
+        "car": 10
+    },
+    "boticaria": {
+        "name": "Boticaria",
+        "clase": "",
+        "nivel": 1,
+        "raza": "",
+        "hp": 10,
+        "ac": 10,
+        "armadura": "",
+        "rasgos": [],
+        "items": [],
+        "fue": 10,
+        "dex": 10,
+        "con": 10,
+        "int": 10,
+        "sab": 10,
+        "car": 10
+    },
+    "brak": {
+        "name": "Nixx",
+        "clase": "Barbarian",
+        "nivel": 1,
+        "raza": "",
+        "hp": 15,
+        "ac": 14,
+        "armadura": "Sin armadura (Defensa sin armadura: DEX + CON)",
+        "rasgos": [
+            "Atletismo",
+            "Intimidación",
+            "Supervivencia",
+            "Percepción",
+            "Embestida Salvaje — Brak entra en combate de forma brutal y directa, ignorando el peligro y ganando fuerza al lanzarse contra sus enemigos."
+        ],
+        "items": [
+            [
+                "Hacha gigante",
+                1
+            ],
+            [
+                "Pieles de animal desgastadas",
+                1
+            ],
+            [
+                "Cinturón con trofeos de caza",
+                1
+            ],
+            [
+                "Cantimplora",
+                1
+            ],
+            [
+                "Mochila básica",
+                1
+            ]
+        ],
+        "fue": 16,
+        "dex": 12,
+        "con": 16,
+        "int": 8,
+        "sab": 10,
+        "car": 10
+    },
+    "brok": {
+        "name": "Brok",
+        "clase": "Humano",
+        "nivel": 1,
+        "raza": "",
+        "hp": 18,
+        "ac": 11,
+        "armadura": "",
+        "rasgos": [],
+        "items": [],
+        "fue": 3,
+        "dex": 10,
+        "con": -1,
+        "int": 10,
+        "sab": -1,
+        "car": 3
+    },
+    "eirik": {
+        "name": "Eirik",
+        "clase": "Fighter",
+        "nivel": 1,
+        "raza": "",
+        "hp": 12,
+        "ac": 16,
+        "armadura": "Cota de malla",
+        "rasgos": [
+            "Atletismo",
+            "Supervivencia",
+            "Percepción",
+            "Intimidación",
+            "Brazo de Forja Cambiante — Puede transformar su prótesis en distintas armas."
+        ],
+        "items": [
+            [
+                "Capa de piel vikinga",
+                1
+            ],
+            [
+                "Herramientas de herrero",
+                1
+            ],
+            [
+                "Amuleto mágico del mago",
+                1
+            ],
+            [
+                "Mochila básica",
+                1
+            ],
+            [
+                "Materiales de forja",
+                1
+            ]
+        ],
+        "fue": 16,
+        "dex": 12,
+        "con": 14,
+        "int": 10,
+        "sab": 12,
+        "car": 8
+    },
+    "gobblin_amenazante": {
+        "name": "Gobblin amenazante",
+        "clase": "",
+        "nivel": 1,
+        "raza": "",
+        "hp": 10,
+        "ac": 10,
+        "armadura": "",
+        "rasgos": [],
+        "items": [],
+        "fue": 10,
+        "dex": 10,
+        "con": 10,
+        "int": 10,
+        "sab": 10,
+        "car": 10
+    },
+    "goblin_gracioso": {
+        "name": "Goblin gracioso",
+        "clase": "",
+        "nivel": 1,
+        "raza": "",
+        "hp": 10,
+        "ac": 10,
+        "armadura": "",
+        "rasgos": [],
+        "items": [],
+        "fue": 10,
+        "dex": 10,
+        "con": 10,
+        "int": 10,
+        "sab": 10,
+        "car": 10
+    },
+    "kael": {
+        "name": "Soren",
+        "clase": "Wizard",
+        "nivel": 1,
+        "raza": "",
+        "hp": 8,
+        "ac": 12,
+        "armadura": "Sin armadura",
+        "rasgos": [
+            "Arcana",
+            "Investigation",
+            "Perception",
+            "Survival",
+            "Mapa Vivo — Aren percibe el entorno como un mapa mental dinámico, comprendiendo la disposición del espacio, rutas y puntos clave en tiempo real."
+        ],
+        "items": [
+            [
+                "Bastón arcano",
+                1
+            ],
+            [
+                "Libro de hechizos con mapas y diagramas",
+                1
+            ],
+            [
+                "Instrumentos de cartografía",
+                1
+            ],
+            [
+                "Pergaminos de rutas y anotaciones",
+                1
+            ],
+            [
+                "Mochila de explorador",
+                1
+            ],
+            [
+                "Raciones básicas",
+                1
+            ]
+        ],
+        "fue": 8,
+        "dex": 14,
+        "con": 12,
+        "int": 16,
+        "sab": 14,
+        "car": 10
+    },
+    "lobo_tenebroso": {
+        "name": "Lobo tenebroso",
+        "clase": "",
+        "nivel": 1,
+        "raza": "",
+        "hp": 10,
+        "ac": 10,
+        "armadura": "",
+        "rasgos": [],
+        "items": [],
+        "fue": 10,
+        "dex": 10,
+        "con": 10,
+        "int": 10,
+        "sab": 10,
+        "car": 10
+    },
+    "old_ungrim": {
+        "name": "Old Ungrim",
+        "clase": "Humano",
+        "nivel": 1,
+        "raza": "",
+        "hp": 12,
+        "ac": 9,
+        "armadura": "",
+        "rasgos": [],
+        "items": [],
+        "fue": 8,
+        "dex": 9,
+        "con": 10,
+        "int": 11,
+        "sab": 16,
+        "car": 7
+    },
+    "orco_gritando": {
+        "name": "Orco Gritando",
+        "clase": "",
+        "nivel": 1,
+        "raza": "",
+        "hp": 15,
+        "ac": 10,
+        "armadura": "",
+        "rasgos": [],
+        "items": [],
+        "fue": 25,
+        "dex": 10,
+        "con": 10,
+        "int": 10,
+        "sab": 10,
+        "car": 10
+    },
+    "padre_eldraen": {
+        "name": "Padre Eldraen",
+        "clase": "Humano",
+        "nivel": 1,
+        "raza": "",
+        "hp": 10,
+        "ac": 10,
+        "armadura": "",
+        "rasgos": [],
+        "items": [],
+        "fue": 10,
+        "dex": 10,
+        "con": 10,
+        "int": 10,
+        "sab": 10,
+        "car": 10
+    },
+    "selka": {
+        "name": "Selka",
+        "clase": "Humano",
+        "nivel": 1,
+        "raza": "",
+        "hp": 22,
+        "ac": 12,
+        "armadura": "",
+        "rasgos": [
+            "Instinto del Mar",
+            "Percibe cambios raros en:",
+            "clima",
+            "mareas",
+            "sonidos del agua",
+            "presencia de criaturas cercanas",
+            "👉 ventaja en tiradas relacionadas al océano.",
+            "👁️ Trauma Persistente",
+            "Cuando aparece algo conectado con “eso que vio”:",
+            "puede entrar en pánico",
+            "o tener una intuición extremadamente precisa",
+            "💡 Como DM podés usar esto para foreshadowing.",
+            "🔪 Cuchillo de Faena",
+            "No pelea elegante.",
+            "Pelea para sobrevivir.",
+            "Daño sugerido:",
+            "1d6 corto",
+            "+1 si el enemigo está cerca o distraído"
+        ],
+        "items": [],
+        "fue": 13,
+        "dex": 12,
+        "con": 14,
+        "int": 11,
+        "sab": 15,
+        "car": 9
+    },
+    "skritch_juntahuesos": {
+        "name": "Skritch Juntahuesos",
+        "clase": "Nigromante",
+        "nivel": 1,
+        "raza": "",
+        "hp": 52,
+        "ac": 14,
+        "armadura": "",
+        "rasgos": [
+            "🦴 Bolsa de Huesos",
+            "Puede lanzar fragmentos óseos:",
+            "daño perforante",
+            "chance de infección\/corrupción leve",
+            "💀 Ensamble Macabro",
+            "Usa huesos del entorno para crear:",
+            "ratas esqueléticas",
+            "manos trepadoras",
+            "pequeños servidores óseos",
+            "🕷️ Escape Cobarde",
+            "Si baja de 15 HP:",
+            "intenta huir",
+            "deja trampas",
+            "o manda esqueletos a cubrirlo"
+        ],
+        "items": [],
+        "fue": 108,
+        "dex": 17,
+        "con": 12,
+        "int": 15,
+        "sab": 13,
+        "car": 9
+    },
+    "torvin": {
+        "name": "Torvin",
+        "clase": "Humano",
+        "nivel": 1,
+        "raza": "",
+        "hp": 10,
+        "ac": 10,
+        "armadura": "",
+        "rasgos": [],
+        "items": [],
+        "fue": 10,
+        "dex": 10,
+        "con": 10,
+        "int": 10,
+        "sab": 10,
+        "car": 10
+    },
+    "varric": {
+        "name": "Varric",
+        "clase": "Humano",
+        "nivel": 1,
+        "raza": "",
+        "hp": 32,
+        "ac": 15,
+        "armadura": "",
+        "rasgos": [
+            "Cazador Experimentado",
+            "Ventaja rastreando:",
+            "criaturas",
+            "sangre",
+            "huellas",
+            "presas heridas",
+            "⚔️ Ataque Implacable",
+            "Si un enemigo está herido:",
+            "👉 Varric hace +2 daño."
+        ],
+        "items": [],
+        "fue": 15,
+        "dex": 14,
+        "con": 14,
+        "int": 10,
+        "sab": 11,
+        "car": 13
+    },
+    "velkarith": {
+        "name": "Velkarith",
+        "clase": "Nicromante",
+        "nivel": 1,
+        "raza": "",
+        "hp": 185,
+        "ac": 17,
+        "armadura": "",
+        "rasgos": [
+            "Rasgos especiales",
+            "Resistencia necrótica",
+            "Ventaja contra miedo",
+            "Aura de corrupción: enemigos cercanos sienten presión mental",
+            "Reanimación ósea: puede levantar esqueletos dracónicos menores",
+            "Aliento funerario: nube oscura que consume vida lentamente",
+            "⚔️ Estilo de combate",
+            "Velkarith no pelea “de frente”.",
+            "Hace cosas como:",
+            "llenar el campo de muertos",
+            "dividir al grupo",
+            "usar magia mental",
+            "hablar mientras combate para quebrar emocionalmente a los jugadores"
+        ],
+        "items": [],
+        "fue": 10,
+        "dex": 14,
+        "con": 18,
+        "int": 20,
+        "sab": 1618,
+        "car": 10
+    },
+    "xar___vekh": {
+        "name": "Xar’Vekh",
+        "clase": "Nigromante",
+        "nivel": 1,
+        "raza": "",
+        "hp": 142,
+        "ac": 18,
+        "armadura": "",
+        "rasgos": [
+            "🕸️ Seda Fúnebre",
+            "Dispara telarañas negras cargadas de energía necromántica.",
+            "Efectos posibles:",
+            "inmoviliza",
+            "reduce movimiento",
+            "drena vida lentamente",
+            "💀 Nido de Cadáveres",
+            "Puede envolver cuerpos muertos en seda y reanimarlos después de algunos turnos.",
+            "Los cadáveres:",
+            "salen deformados",
+            "con patas óseas",
+            "o parcialmente fusionados"
+        ],
+        "items": [],
+        "fue": 1014,
+        "dex": 18,
+        "con": 17,
+        "int": 19,
+        "sab": 15,
+        "car": 12
+    }
+}

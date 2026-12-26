@@ -1,0 +1,54 @@
+{
+  "brok": {
+    "hit_points": 18,
+    "max_hit_points": 10,
+    "armor_class": 11,
+    "attributes": {
+      "strength": 3,
+      "dexterity": 10,
+      "constitution": -1,
+      "intelligence": 10,
+      "wisdom": -1,
+      "charisma": 3
+    }
+  },
+  "skritch_juntahuesos": {
+    "hit_points": 52,
+    "max_hit_points": 10,
+    "armor_class": 14,
+    "attributes": {
+      "strength": 108,
+      "dexterity": 17,
+      "constitution": 12,
+      "intelligence": 15,
+      "wisdom": 13,
+      "charisma": 9
+    }
+  },
+  "velkarith": {
+    "hit_points": 185,
+    "max_hit_points": 10,
+    "armor_class": 17,
+    "attributes": {
+      "strength": 10,
+      "dexterity": 14,
+      "constitution": 18,
+      "intelligence": 20,
+      "wisdom": 1618,
+      "charisma": 10
+    }
+  },
+  "xar___vekh": {
+    "hit_points": 142,
+    "max_hit_points": 10,
+    "armor_class": 18,
+    "attributes": {
+      "strength": 1014,
+      "dexterity": 18,
+      "constitution": 17,
+      "intelligence": 19,
+      "wisdom": 15,
+      "charisma": 12
+    }
+  }
+}

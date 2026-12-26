@@ -1,0 +1,101 @@
+{
+    "name": "Eirik",
+    "system": "Dungeons & Dragons 5e",
+    "type": "PC",
+    "status": "Sano",
+    "quote": "No necesito dos brazos… necesito uno mejor.",
+    "attributes": {
+        "strength": 16,
+        "dexterity": 12,
+        "constitution": 14,
+        "intelligence": 10,
+        "wisdom": 12,
+        "charisma": 8
+    },
+    "armor_class": 16,
+    "hit_points": 12,
+    "class": {
+        "name": "Fighter",
+        "subclass": "Battle Master",
+        "level": 1
+    },
+    "armor": "Cota de malla",
+    "attacks": {
+        "espada_": {
+            "attack_bonus": 5,
+            "damage": " 1d8 + 3"
+        },
+        "hacha_": {
+            "attack_bonus": 5,
+            "damage": " 1d10 + 3"
+        },
+        "maza_rectangular_": {
+            "attack_bonus": 5,
+            "damage": " 1d10 + 3"
+        },
+        "cadena_pinchos_": {
+            "attack_bonus": 5,
+            "damage": " 1d6 + 3"
+        }
+    },
+    "skills": [
+        {
+            "name": "Atletismo"
+        },
+        {
+            "name": "Supervivencia"
+        },
+        {
+            "name": "Percepción"
+        },
+        {
+            "name": "Intimidación"
+        }
+    ],
+    "special_ability": {
+        "name": "Brazo de Forja Cambiante",
+        "description": "Puede transformar su prótesis en distintas armas.",
+        "forms": [
+            "Espada",
+            "Hacha",
+            "Maza rectangular de forja",
+            "Cadena con bola de pinchos"
+        ],
+        "mechanics": {
+            "switch": "Acción bonus",
+            "uses_strength": true,
+            "magical_weapons": true,
+            "one_active_form": true
+        }
+    },
+    "equipment": [
+        "Capa de piel vikinga",
+        "Herramientas de herrero",
+        "Amuleto mágico del mago",
+        "Mochila básica",
+        "Materiales de forja"
+    ],
+    "personality": [
+        "Serio y directo",
+        "Observador",
+        "Respeta a los fuertes",
+        "No confía fácil"
+    ],
+    "motivation": [
+        "Encontrar al dragón que le arrancó el brazo",
+        "Perfeccionar su brazo de forja",
+        "Crear el arma perfecta"
+    ],
+    "progression_system": {
+        "name": "Brazo de Forja Evolutivo",
+        "description": "El brazo desbloquea nuevas formas a medida que el personaje progresa.",
+        "unlock_conditions": [
+            "Subir de nivel",
+            "Encontrar materiales raros",
+            "Derrotar enemigos importantes",
+            "Aprender nuevas técnicas de herrería"
+        ]
+    },
+    "source_file": "eirik.json",
+    "image_path": "assets\/img\/characters\/char_1776996745_1995.png"
+}

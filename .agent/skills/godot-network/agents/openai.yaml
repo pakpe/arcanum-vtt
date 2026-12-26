@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · Multijugador"
+  short_description: "Desarrollo en Godot · Multijugador"
+  default_prompt: "Usá $godot-network para trabajar en multijugador y verificar el resultado."

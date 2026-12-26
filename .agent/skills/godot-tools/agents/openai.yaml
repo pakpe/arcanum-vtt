@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · Herramientas del editor"
+  short_description: "Desarrollo en Godot · Herramientas del editor"
+  default_prompt: "Usá $godot-tools para trabajar en herramientas del editor y verificar el resultado."

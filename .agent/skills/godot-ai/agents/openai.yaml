@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · IA y navegación"
+  short_description: "Desarrollo en Godot · IA y navegación"
+  default_prompt: "Usá $godot-ai para trabajar en ia y navegación y verificar el resultado."

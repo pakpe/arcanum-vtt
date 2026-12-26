@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · Rendimiento"
+  short_description: "Desarrollo en Godot · Rendimiento"
+  default_prompt: "Usá $godot-performance para trabajar en rendimiento y verificar el resultado."

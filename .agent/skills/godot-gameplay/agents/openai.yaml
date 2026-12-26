@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · Reglas y progresión"
+  short_description: "Desarrollo en Godot · Reglas y progresión"
+  default_prompt: "Usá $godot-gameplay para trabajar en reglas y progresión y verificar el resultado."

@@ -1,0 +1,466 @@
+{
+    "maps": {
+        "32d9876ab2c8c52b": {
+            "name": "01 Posada Sanguinea",
+            "path": "map_32d9876ab2c8c52b.jpg",
+            "icon": "thumb_32d9876ab2c8c52b.jpg"
+        },
+        "60c4792cf5a84aea": {
+            "name": "01 Posada Sanguinea plano",
+            "path": "map_60c4792cf5a84aea.jpg",
+            "icon": "thumb_60c4792cf5a84aea.jpg"
+        },
+        "9b48b3837518580d": {
+            "name": "01 The Sanguine",
+            "path": "map_9b48b3837518580d.jpg",
+            "icon": "thumb_9b48b3837518580d.jpg"
+        },
+        "65fafe65e344db0e": {
+            "name": "01 The Sanguine (2)",
+            "path": "map_65fafe65e344db0e.jpg",
+            "icon": "thumb_65fafe65e344db0e.jpg"
+        },
+        "bab8143f445918c3": {
+            "name": "01 The Sanguine Upper",
+            "path": "map_bab8143f445918c3.jpg",
+            "icon": "thumb_bab8143f445918c3.jpg"
+        },
+        "09876d6686150328": {
+            "name": "02 herreria",
+            "path": "map_09876d6686150328.jpg",
+            "icon": "thumb_09876d6686150328.jpg"
+        },
+        "ac9cb5890d497d72": {
+            "name": "02 herreria plano",
+            "path": "map_ac9cb5890d497d72.jpg",
+            "icon": "thumb_ac9cb5890d497d72.jpg"
+        },
+        "882a5c43e877e37a": {
+            "name": "02 The Clenched",
+            "path": "map_882a5c43e877e37a.jpg",
+            "icon": "thumb_882a5c43e877e37a.jpg"
+        },
+        "a3579d85ac57ba95": {
+            "name": "03 The Church",
+            "path": "map_a3579d85ac57ba95.jpg",
+            "icon": "thumb_a3579d85ac57ba95.jpg"
+        },
+        "9c177646dc7607f5": {
+            "name": "03 torre",
+            "path": "map_9c177646dc7607f5.jpg",
+            "icon": "thumb_9c177646dc7607f5.jpg"
+        },
+        "4dc3ac98bed9715d": {
+            "name": "04 Desert Tower",
+            "path": "map_4dc3ac98bed9715d.jpg",
+            "icon": "thumb_4dc3ac98bed9715d.jpg"
+        },
+        "4e2a8de31199e648": {
+            "name": "04 Desert Tower entrace",
+            "path": "map_4e2a8de31199e648.jpg",
+            "icon": "thumb_4e2a8de31199e648.jpg"
+        },
+        "e2f19a7784bec32d": {
+            "name": "05 Jodaks Mill",
+            "path": "map_e2f19a7784bec32d.jpg",
+            "icon": "thumb_e2f19a7784bec32d.jpg"
+        },
+        "1d055839215bb3a0": {
+            "name": "05 molino",
+            "path": "map_1d055839215bb3a0.jpg",
+            "icon": "thumb_1d055839215bb3a0.jpg"
+        },
+        "c70e8db8ef45c209": {
+            "name": "05 molino plano",
+            "path": "map_c70e8db8ef45c209.jpg",
+            "icon": "thumb_c70e8db8ef45c209.jpg"
+        },
+        "4139e3c4cda9b9a3": {
+            "name": "06 casa h mayor",
+            "path": "map_4139e3c4cda9b9a3.jpg",
+            "icon": "thumb_4139e3c4cda9b9a3.jpg"
+        },
+        "c340e014ab6cd894": {
+            "name": "06 casa h mayor (2)",
+            "path": "map_c340e014ab6cd894.jpg",
+            "icon": "thumb_c340e014ab6cd894.jpg"
+        },
+        "cf5faba9207ac4af": {
+            "name": "07 casa h menor",
+            "path": "map_cf5faba9207ac4af.jpg",
+            "icon": "thumb_cf5faba9207ac4af.jpg"
+        },
+        "2475f42df374a6be": {
+            "name": "07 casa h menor plano",
+            "path": "map_2475f42df374a6be.jpg",
+            "icon": "thumb_2475f42df374a6be.jpg"
+        },
+        "135af1a2f8907c46": {
+            "name": "08 Plaza",
+            "path": "map_135af1a2f8907c46.jpg",
+            "icon": "thumb_135af1a2f8907c46.jpg"
+        },
+        "29f9db04de788d55": {
+            "name": "10 cerveceria",
+            "path": "map_29f9db04de788d55.jpg",
+            "icon": "thumb_29f9db04de788d55.jpg"
+        },
+        "86bb5d6846dbc3d1": {
+            "name": "10 cerveceria plano",
+            "path": "map_86bb5d6846dbc3d1.jpg",
+            "icon": "thumb_86bb5d6846dbc3d1.jpg"
+        },
+        "e22b59a9b830dec5": {
+            "name": "11 muelle",
+            "path": "map_e22b59a9b830dec5.jpg",
+            "icon": "thumb_e22b59a9b830dec5.jpg"
+        },
+        "a07a93027ee190ad": {
+            "name": "11 muelle plano",
+            "path": "map_a07a93027ee190ad.jpg",
+            "icon": "thumb_a07a93027ee190ad.jpg"
+        },
+        "c8ce3ea687a5d986": {
+            "name": "12 boticaria",
+            "path": "map_c8ce3ea687a5d986.jpg",
+            "icon": "thumb_c8ce3ea687a5d986.jpg"
+        },
+        "630ee1aea3cac766": {
+            "name": "12 boticaria plano",
+            "path": "map_630ee1aea3cac766.jpg",
+            "icon": "thumb_630ee1aea3cac766.jpg"
+        },
+        "cca5a8814b5ef279": {
+            "name": "Aetheryon",
+            "path": "map_cca5a8814b5ef279.jpg",
+            "icon": "thumb_cca5a8814b5ef279.jpg"
+        },
+        "d8ad2f3429ff125a": {
+            "name": "Nahiann",
+            "path": "map_d8ad2f3429ff125a.jpg",
+            "icon": "thumb_d8ad2f3429ff125a.jpg"
+        },
+        "418894e27335c429": {
+            "name": "Ostenwold",
+            "path": "map_418894e27335c429.jpg",
+            "icon": "thumb_418894e27335c429.jpg"
+        },
+        "e15316250b1041cf": {
+            "name": "Ostenwold (2)",
+            "path": "map_e15316250b1041cf.jpg",
+            "icon": "thumb_e15316250b1041cf.jpg"
+        },
+        "2fca630369afc4dc": {
+            "name": "Ostenwold (3)",
+            "path": "map_2fca630369afc4dc.jpg",
+            "icon": "thumb_2fca630369afc4dc.jpg"
+        },
+        "875a563948c6bb42": {
+            "name": "Ostenwold Town",
+            "path": "map_875a563948c6bb42.jpg",
+            "icon": "thumb_875a563948c6bb42.jpg"
+        },
+        "f95a185767d137b2": {
+            "name": "Poblado 1",
+            "path": "map_f95a185767d137b2.jpg",
+            "icon": "thumb_f95a185767d137b2.jpg"
+        },
+        "bf78a34e8994df52": {
+            "name": "Poblado2",
+            "path": "poblado.jpg",
+            "icon": "thumb_bf78a34e8994df52.jpg"
+        }
+    },
+    "actors": {
+        "boticaria": {
+            "name": "Boticaria",
+            "icon": "actor_boticaria.png",
+            "hp": 10,
+            "ac": 10,
+            "type": "NPC",
+            "dex": 10,
+            "espacios_n1": 0,
+            "defensas": {},
+            "con": 10,
+            "fue": 10,
+            "ataques": []
+        },
+        "brok": {
+            "name": "Brok",
+            "icon": "actor_brok.png",
+            "hp": 18,
+            "ac": 11,
+            "type": "NPC",
+            "dex": 10,
+            "espacios_n1": 0,
+            "defensas": {},
+            "con": -1,
+            "fue": 3,
+            "ataques": []
+        },
+        "eirik": {
+            "name": "Eirik",
+            "icon": "actor_eirik.png",
+            "hp": 12,
+            "ac": 16,
+            "type": "PC",
+            "dex": 12,
+            "espacios_n1": 0,
+            "defensas": {},
+            "con": 14,
+            "fue": 16,
+            "ataques": [
+                {
+                    "nombre": "Espada",
+                    "bono": 5,
+                    "dano": "1d8+3"
+                },
+                {
+                    "nombre": "Hacha",
+                    "bono": 5,
+                    "dano": "1d10+3"
+                },
+                {
+                    "nombre": "Maza rectangular",
+                    "bono": 5,
+                    "dano": "1d10+3"
+                },
+                {
+                    "nombre": "Cadena pinchos",
+                    "bono": 5,
+                    "dano": "1d6+3"
+                }
+            ]
+        },
+        "gobblin_amenazante": {
+            "name": "Gobblin amenazante",
+            "icon": "actor_gobblin_amenazante.png",
+            "hp": 10,
+            "ac": 10,
+            "type": "NPC",
+            "dex": 10,
+            "espacios_n1": 0,
+            "defensas": {},
+            "con": 10,
+            "fue": 10,
+            "ataques": []
+        },
+        "goblin_gracioso": {
+            "name": "Goblin gracioso",
+            "icon": "actor_goblin_gracioso.png",
+            "hp": 10,
+            "ac": 10,
+            "type": "NPC",
+            "dex": 10,
+            "espacios_n1": 0,
+            "defensas": {},
+            "con": 10,
+            "fue": 10,
+            "ataques": []
+        },
+        "lobo_tenebroso": {
+            "name": "Lobo tenebroso",
+            "icon": "actor_lobo_tenebroso.png",
+            "hp": 10,
+            "ac": 10,
+            "type": "NPC",
+            "dex": 10,
+            "espacios_n1": 0,
+            "defensas": {},
+            "con": 10,
+            "fue": 10,
+            "ataques": []
+        },
+        "brak": {
+            "name": "Nixx",
+            "icon": "actor_brak.png",
+            "hp": 15,
+            "ac": 14,
+            "type": "PC",
+            "dex": 12,
+            "espacios_n1": 0,
+            "defensas": {},
+            "con": 16,
+            "fue": 16,
+            "ataques": [
+                {
+                    "nombre": "Hacha gigante",
+                    "bono": 5,
+                    "dano": "1d12+3"
+                },
+                {
+                    "nombre": "Golpe desarmado",
+                    "bono": 5,
+                    "dano": "1d4+3"
+                }
+            ]
+        },
+        "aren": {
+            "name": "Nocver",
+            "icon": "actor_aren.png",
+            "hp": 8,
+            "ac": 12,
+            "type": "PC",
+            "dex": 14,
+            "espacios_n1": 2,
+            "defensas": {},
+            "con": 12,
+            "fue": 8,
+            "ataques": [
+                {
+                    "nombre": "Baston",
+                    "bono": 4,
+                    "dano": "1d6"
+                },
+                {
+                    "nombre": "Fire bolt",
+                    "bono": 5,
+                    "dano": "1d10"
+                }
+            ]
+        },
+        "old_ungrim": {
+            "name": "Old Ungrim",
+            "icon": "actor_old_ungrim.png",
+            "hp": 12,
+            "ac": 9,
+            "type": "NPC",
+            "dex": 9,
+            "espacios_n1": 0,
+            "defensas": {},
+            "con": 10,
+            "fue": 8,
+            "ataques": []
+        },
+        "orco_gritando": {
+            "name": "Orco Gritando",
+            "icon": "actor_orco_gritando.png",
+            "hp": 15,
+            "ac": 10,
+            "type": "NPC",
+            "dex": 10,
+            "espacios_n1": 0,
+            "defensas": {},
+            "con": 10,
+            "fue": 25,
+            "ataques": []
+        },
+        "padre_eldraen": {
+            "name": "Padre Eldraen",
+            "icon": "actor_padre_eldraen.png",
+            "hp": 10,
+            "ac": 10,
+            "type": "NPC",
+            "dex": 10,
+            "espacios_n1": 0,
+            "defensas": {},
+            "con": 10,
+            "fue": 10,
+            "ataques": []
+        },
+        "selka": {
+            "name": "Selka",
+            "icon": "actor_selka.png",
+            "hp": 22,
+            "ac": 12,
+            "type": "NPC",
+            "dex": 12,
+            "espacios_n1": 0,
+            "defensas": {},
+            "con": 14,
+            "fue": 13,
+            "ataques": []
+        },
+        "skritch_juntahuesos": {
+            "name": "Skritch Juntahuesos",
+            "icon": "actor_skritch_juntahuesos.png",
+            "hp": 52,
+            "ac": 14,
+            "type": "NPC",
+            "dex": 17,
+            "espacios_n1": 0,
+            "defensas": {},
+            "con": 12,
+            "fue": 108,
+            "ataques": []
+        },
+        "kael": {
+            "name": "Soren",
+            "icon": "actor_kael.png",
+            "hp": 8,
+            "ac": 12,
+            "type": "PC",
+            "dex": 14,
+            "espacios_n1": 2,
+            "defensas": {},
+            "con": 12,
+            "fue": 8,
+            "ataques": [
+                {
+                    "nombre": "Baston",
+                    "bono": 4,
+                    "dano": "1d6"
+                },
+                {
+                    "nombre": "Fire bolt",
+                    "bono": 5,
+                    "dano": "1d10"
+                }
+            ]
+        },
+        "torvin": {
+            "name": "Torvin",
+            "icon": "actor_torvin.png",
+            "hp": 10,
+            "ac": 10,
+            "type": "NPC",
+            "dex": 10,
+            "espacios_n1": 0,
+            "defensas": {},
+            "con": 10,
+            "fue": 10,
+            "ataques": []
+        },
+        "varric": {
+            "name": "Varric",
+            "icon": "actor_varric.png",
+            "hp": 32,
+            "ac": 15,
+            "type": "NPC",
+            "dex": 14,
+            "espacios_n1": 0,
+            "defensas": {},
+            "con": 14,
+            "fue": 15,
+            "ataques": []
+        },
+        "velkarith": {
+            "name": "Velkarith",
+            "icon": "actor_velkarith.png",
+            "hp": 185,
+            "ac": 17,
+            "type": "NPC",
+            "dex": 14,
+            "espacios_n1": 0,
+            "defensas": {
+                "Necrótico": 1
+            },
+            "con": 18,
+            "fue": 10,
+            "ataques": []
+        },
+        "xar___vekh": {
+            "name": "Xar’Vekh",
+            "icon": "actor_xar___vekh.png",
+            "hp": 142,
+            "ac": 18,
+            "type": "NPC",
+            "dex": 18,
+            "espacios_n1": 0,
+            "defensas": {},
+            "con": 17,
+            "fue": 1014,
+            "ataques": []
+        }
+    }
+}

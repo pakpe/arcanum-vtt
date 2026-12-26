@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · Mundos 2D"
+  short_description: "Desarrollo en Godot · Mundos 2D"
+  default_prompt: "Usá $godot-2d para trabajar en mundos 2d y verificar el resultado."

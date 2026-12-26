@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · Diseño y dirección"
+  short_description: "Desarrollo en Godot · Diseño y dirección"
+  default_prompt: "Usá $godot-game para trabajar en diseño y dirección y verificar el resultado."

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src ws://127.0.0.1:*">
+<title>Arcanum · Proyección</title>
+<style>
+body{margin:0;background:#101523;color:#eef1fa;font:18px/1.5 system-ui;display:grid;place-items:center;min-height:100vh}
+main{max-width:640px;padding:2rem}h1{font:2.3rem Georgia;color:#edca8b}
+li{margin:.8rem 0}button{background:#8de0cb;color:#142735;padding:.8rem 1.4rem;border:0;border-radius:8px;font:bold 1rem system-ui;cursor:pointer}
+canvas{position:fixed;inset:0;width:100%;height:100%;background:black;object-fit:contain}
+#fin{position:fixed;right:16px;bottom:16px;opacity:0}#fin:hover,#fin:focus{opacity:1}
+#aviso{color:#edca8b}
+</style>
+<main>
+<h1>Arcanum · Chromecast</h1>
+<ol>
+<li>Activá la imagen y el audio antes de dos minutos. Si Chrome pide acceso a la red local, permitilo para esta página.</li>
+<li>Comprobá que ves el visor y escuchás la mezcla. Dejá la ventana de jugadores abierta y sin minimizar.</li>
+<li>En Chrome elegí <b>Enviar → Enviar pestaña</b> y seleccioná el televisor. Mantené activado el audio de la pestaña.</li>
+</ol>
+<p>La pausa oculta la imagen. La música, el ambiente y los efectos siguen los controles de Arcanum. Para terminar, detené el envío en Chrome y pulsá Esc en esta pestaña.</p>
+<button id="inicio">Activar imagen y audio</button>
+<p role="status" id="aviso"></p>
+</main>
+<canvas hidden></canvas>
+<button hidden id="fin">Desconectar · Esc</button>
+<script>
+const lienzo=document.querySelector('canvas')
+const dibujo=lienzo.getContext('2d',{alpha:false})
+const inicio=document.querySelector('#inicio')
+const aviso=document.querySelector('#aviso')
+const fin=document.querySelector('#fin')
+let audio, socket, siguiente=0, cuadro=0
+function cerrar(){
+  cuadro++
+  lienzo.hidden=fin.hidden=true
+  dibujo.clearRect(0,0,lienzo.width,lienzo.height)
+  if(socket){socket.onclose=null; socket.close(); socket=null}
+  if(audio){audio.close(); audio=null}
+  aviso.textContent='Emisión finalizada. Para reconectar, volvé a abrir Chromecast desde Arcanum.'
+}
+function sonido(datos){
+  const hz=datos.getUint32(4,true)
+  if(hz<8000 || hz>192000) return
+  const n=Math.round(hz*.04)
+  if(datos.byteLength!==16 && datos.byteLength!==16+n*4) return
+  const ahora=audio.currentTime
+  if(siguiente<ahora) siguiente=ahora+.06
+  if(siguiente>ahora+.24) return
+  if(datos.byteLength>16){
+    const buffer=audio.createBuffer(2,n,hz)
+    for(let canal=0;canal<2;canal++){
+      const salida=buffer.getChannelData(canal)
+      for(let i=0;i<n;i++) salida[i]=datos.getInt16(16+i*4+canal*2,true)/32768
+    }
+    const fuente=audio.createBufferSource()
+    fuente.buffer=buffer
+    fuente.connect(audio.destination)
+    fuente.start(siguiente)
+  }
+  siguiente+=n/hz
+}
+async function recibir({data}){
+  if(!audio) return
+  if(data==='pausa'){
+    cuadro++
+    dibujo.clearRect(0,0,lienzo.width,lienzo.height)
+    lienzo.hidden=fin.hidden=false
+    return
+  }
+  const datos=new DataView(data)
+  if(datos.byteLength>=16 && datos.getUint32(0,true)===0x31445541){
+    sonido(datos)
+    return
+  }
+  const actual=++cuadro
+  const imagen=await createImageBitmap(new Blob([data],{type:'image/jpeg'}))
+  if(actual===cuadro){
+    if(lienzo.width!==imagen.width) lienzo.width=imagen.width
+    if(lienzo.height!==imagen.height) lienzo.height=imagen.height
+    dibujo.drawImage(imagen,0,0)
+    lienzo.hidden=fin.hidden=false
+  }
+  imagen.close()
+}
+fin.onclick=cerrar
+window.addEventListener('keydown',e=>{if(e.key==='Escape' && audio) cerrar()})
+window.addEventListener('pagehide',cerrar)
+inicio.onclick=async()=>{
+  inicio.disabled=true
+  const [puerto,clave]='ACCESO_LOCAL'.split('-')
+  try{
+    audio=new AudioContext()
+    await audio.resume()
+    if(!audio) return
+    socket=new WebSocket('ws://127.0.0.1:'+puerto+'/')
+    socket.binaryType='arraybuffer'
+    socket.onopen=()=>socket.send(clave)
+    socket.onmessage=e=>recibir(e).catch(cerrar)
+    socket.onclose=cerrar
+    aviso.textContent='Conectando al visor…'
+  }catch{cerrar()}
+}
+</script>
+</html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · Exportación y distribución"
+  short_description: "Desarrollo en Godot · Exportación y distribución"
+  default_prompt: "Usá $godot-export para trabajar en exportación y distribución y verificar el resultado."

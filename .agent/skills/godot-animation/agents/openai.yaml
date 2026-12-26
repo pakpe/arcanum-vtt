@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · Animación de personajes"
+  short_description: "Desarrollo en Godot · Animación de personajes"
+  default_prompt: "Usá $godot-animation para trabajar en animación de personajes y verificar el resultado."

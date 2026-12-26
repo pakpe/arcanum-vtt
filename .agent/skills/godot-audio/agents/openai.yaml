@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · Audio interactivo"
+  short_description: "Desarrollo en Godot · Audio interactivo"
+  default_prompt: "Usá $godot-audio para trabajar en audio interactivo y verificar el resultado."

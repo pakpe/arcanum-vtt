@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · Escenarios 3D"
+  short_description: "Desarrollo en Godot · Escenarios 3D"
+  default_prompt: "Usá $godot-3d para trabajar en escenarios 3d y verificar el resultado."

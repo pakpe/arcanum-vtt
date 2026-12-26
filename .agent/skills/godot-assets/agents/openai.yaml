@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · Arte e importación"
+  short_description: "Desarrollo en Godot · Arte e importación"
+  default_prompt: "Usá $godot-assets para trabajar en arte e importación y verificar el resultado."

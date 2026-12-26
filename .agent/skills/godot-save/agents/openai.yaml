@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · Partidas y persistencia"
+  short_description: "Desarrollo en Godot · Partidas y persistencia"
+  default_prompt: "Usá $godot-save para trabajar en partidas y persistencia y verificar el resultado."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · Proyectos y motor"
+  short_description: "Desarrollo en Godot · Proyectos y motor"
+  default_prompt: "Usá $godot-project para trabajar en proyectos y motor y verificar el resultado."

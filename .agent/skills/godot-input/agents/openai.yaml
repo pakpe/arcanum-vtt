@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · Controles y accesibilidad"
+  short_description: "Desarrollo en Godot · Controles y accesibilidad"
+  default_prompt: "Usá $godot-input para trabajar en controles y accesibilidad y verificar el resultado."

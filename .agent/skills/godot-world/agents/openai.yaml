@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · Generación y niveles"
+  short_description: "Desarrollo en Godot · Generación y niveles"
+  default_prompt: "Usá $godot-world para trabajar en generación y niveles y verificar el resultado."

@@ -1,0 +1,442 @@
+extends VBoxContainer
+
+const TIPOS := ["Puerta","Escalera","Portal"]
+const E = preload("res://estados.gd")
+var m
+var indices := []
+var copia := []
+var resumen := Label.new()
+var destinos := OptionButton.new()
+var tipo := preload("res://botones_opcion.gd").new()
+var rutas := VBoxContainer.new()
+var ir: Button
+var crear: Button
+var pegar_btn: Button
+var accion := ""
+var extremo := {}
+var inicio := Vector2.ZERO
+var fin := Vector2.ZERO
+var posiciones := []
+var historial := []
+var futuros := []
+var deshacer: Button
+var rehacer: Button
+
+static func punto(v: Variant) -> bool:
+	if not v is Array or v.size()!=2: return false
+	for n in v:
+		if not (n is float or n is int) or not is_finite(n) or n<0 or n>1: return false
+	return true
+
+static func valida(e: Dictionary,id: String,mapas: Dictionary) -> bool:
+	if e.has("regreso") and not punto(e.regreso): return false
+	var pasos = e.get("pasos",[])
+	if not pasos is Array or pasos.size()>100: return false
+	for p in pasos:
+		if not p is Dictionary or p.get("tipo") not in TIPOS: return false
+		if not p.get("destino") is String or p.destino==id or not mapas.has(p.destino): return false
+		if not punto(p.get("a")) or not punto(p.get("b")): return false
+		if p.has("bloqueada") and not p.bloqueada is bool: return false
+	return true
+
+func construir(mesa) -> void:
+	m = mesa
+	hide()
+	add_theme_constant_override("separation",6)
+	resumen.modulate = m.ORO
+	add_child(resumen)
+	var grupos := GridContainer.new()
+	grupos.columns = 2
+	add_child(grupos)
+	for par in [["Todos los PJ","PC"],["Todos los PNJ","NPC"],["Todas las fichas","*"],["Limpiar selección",""]]:
+		m.expandir(m.boton(grupos,par[0],seleccionar.bind(par[1])))
+	m.ui.ayuda(self,"Arrastrá un marco o usá Ctrl + clic. Arrastrá una ficha seleccionada para mover el grupo.")
+	var fila = m.fila(self)
+	m.expandir(m.boton(fila,"Copiar",copiar))
+	pegar_btn = m.boton(fila,"Pegar",pegar)
+	m.expandir(pegar_btn)
+	m.expandir(m.boton(fila,"Duplicar",duplicar))
+	fila = m.fila(self)
+	deshacer = m.boton(fila,"Deshacer",revertir.bind(false))
+	rehacer = m.boton(fila,"Rehacer",revertir.bind(true))
+	for b in [deshacer,rehacer]:
+		m.expandir(b)
+		b.tooltip_text = "Movimientos del grupo en este mapa"
+	add_child(HSeparator.new())
+	m.ui.etiqueta(self,"Destino del grupo",15,m.ORO)
+	destinos.fit_to_longest_item = false
+	add_child(destinos)
+	ir = m.boton(self,"Trasladar selección",directo)
+	m.ui.etiqueta(self,"Conexiones de ida y vuelta",15,m.ORO)
+	tipo.columns = 3
+	tipo.opciones(TIPOS)
+	add_child(tipo)
+	crear = m.boton(self,"Colocar conexión",preparar)
+	m.ui.ayuda(self,"Elegí el destino y marcá la salida en el mapa. En el otro mapa, usá Mover para ajustar la llegada.")
+	add_child(rutas)
+	m.boton(self,"Volver a la mesa",m.cancelar)
+
+func cerrar() -> void:
+	hide()
+	accion = ""
+	indices.clear()
+	historial.clear()
+	futuros.clear()
+	extremo = {}
+
+func abrir() -> void:
+	m.cancelar()
+	m.biblioteca.sincronizar_historia(m.datos.historia)
+	m.botin.colocar = false
+	m.ui.activar(self,"grupo")
+	destinos.clear()
+	for id in m.catalogo.maps:
+		if id==m.datos.mapa or not disponible(id): continue
+		destinos.add_item(m.catalogo.maps[id].name)
+		destinos.set_item_metadata(destinos.item_count-1,id)
+	if m.elegido>=0: indices.append(m.elegido)
+	refrescar_rutas()
+	actualizar()
+
+func disponible(id: String) -> bool:
+	return m.catalogo.maps.has(id) and m.biblioteca.pertenece("maps",id) and not m.biblioteca.ocultos.has(id)
+
+func seleccionar(clase: String) -> void:
+	indices.clear()
+	for i in m.escena.fichas.size():
+		if clase=="*" or m.escena.fichas[i].tipo==clase: indices.append(i)
+	actualizar()
+
+func actualizar() -> void:
+	accion = ""
+	m.elegido = -1 if indices.is_empty() else indices.back()
+	resumen.text = "Selección · %d de %d fichas"%[indices.size(),m.escena.fichas.size()]
+	ir.disabled = indices.is_empty() or destinos.selected<0
+	crear.disabled = destinos.selected<0
+	pegar_btn.disabled = copia.is_empty()
+	deshacer.disabled = historial.is_empty()
+	rehacer.disabled = futuros.is_empty()
+	m.actualizar()
+
+func tecla(e: InputEventKey) -> bool:
+	if e.keycode==KEY_DELETE: return true
+	if not e.ctrl_pressed: return false
+	match e.keycode:
+		KEY_C: copiar()
+		KEY_V: pegar()
+		KEY_D: duplicar()
+		KEY_Z: revertir(e.shift_pressed)
+		KEY_Y: revertir(true)
+		_: return false
+	return true
+
+func entrada(e: InputEvent) -> bool:
+	if e is InputEventMouseMotion:
+		if not e.button_mask & MOUSE_BUTTON_MASK_LEFT: return false
+		fin = e.position
+		if accion=="marco": m.marcas.queue_redraw()
+		if accion=="arrastre": mover(fin-inicio)
+		return true
+	if not e is InputEventMouseButton or e.button_index!=MOUSE_BUTTON_LEFT: return false
+	if not e.pressed:
+		if accion=="marco":
+			var rect := Rect2(inicio,e.position-inicio).abs()
+			for i in m.escena.fichas.size():
+				if rect.has_point(m.centro(m.escena.fichas[i])) and i not in indices: indices.append(i)
+			actualizar()
+		elif accion=="arrastre":
+			var final := puntos()
+			if final!=posiciones:
+				historial.append([indices.duplicate(),posiciones,final])
+				if historial.size()>30: historial.pop_front()
+				futuros.clear()
+				m.marcar()
+			actualizar()
+		return true
+	inicio = e.position
+	fin = inicio
+	if not Rect2(m.origen,m.dimensiones()).has_point(inicio): return true
+	if accion in ["crear","extremo","pegar"]:
+		var uv: Vector2 = (inicio-m.origen)/m.dimensiones()
+		if accion=="pegar": insertar(copia.duplicate(true),uv)
+		else: colocar(uv)
+		return true
+	if not m.capas.activa("Fichas"):
+		m.aviso.text = "Activá Fichas en Capas para seleccionar sobre el mapa."
+		return true
+	for i in range(m.escena.fichas.size()-1,-1,-1):
+		if m.centro(m.escena.fichas[i]).distance_to(inicio)>m.radio(): continue
+		if e.ctrl_pressed:
+			if i in indices: indices.erase(i)
+			else: indices.append(i)
+			actualizar()
+			return true
+		if i not in indices: indices = [i]
+		actualizar()
+		for j in indices:
+			if E.inmovil(m.escena.fichas[j]) and not e.shift_pressed:
+				m.aviso.text = "Grupo inmovilizado · Mayús + arrastre para mover como máster"
+				return true
+		posiciones = puntos()
+		accion = "arrastre"
+		return true
+	if not e.ctrl_pressed: indices.clear()
+	actualizar()
+	accion = "marco"
+	return true
+
+func puntos() -> Array:
+	var resultado := []
+	for i in indices:
+		var f = m.escena.fichas[i]
+		resultado.append(Vector2(f.x,f.y))
+	return resultado
+
+func mover(delta: Vector2) -> void:
+	if m.config.iman:
+		var paso: float = m.config.paso*m.factor()
+		delta = (delta/paso).round()*paso
+	var cambio: Vector2 = delta/m.dimensiones()
+	for p in posiciones: cambio = cambio.clamp(-p,Vector2.ONE-p)
+	for j in indices.size():
+		var f = m.escena.fichas[indices[j]]
+		f.x = posiciones[j].x+cambio.x
+		f.y = posiciones[j].y+cambio.y
+	m.cambios = true
+	m.tablero.queue_redraw()
+
+func revertir(redo: bool) -> void:
+	var pila := futuros if redo else historial
+	if pila.is_empty(): return
+	var paso = pila.back()
+	var actuales := indices
+	indices = paso[0].duplicate()
+	if puntos()!=paso[1 if redo else 2]:
+		indices = actuales
+		m.aviso.text = "Las fichas cambiaron desde el movimiento."
+		return
+	pila.pop_back()
+	if redo: historial.append(paso)
+	else: futuros.append(paso)
+	posiciones = paso[2 if redo else 1]
+	mover(Vector2.ZERO)
+	actualizar()
+	m.marcar()
+
+func extraer(clonar: bool) -> Array:
+	var grupo := []
+	for i in indices:
+		var f: Dictionary = m.escena.fichas[i].duplicate(true)
+		if clonar: f.erase("control")
+		if clonar: f.erase("evento_id")
+		f.erase("enemigo")
+		f.erase("oculto_dm")
+		grupo.append(f)
+	remapear(grupo,indices,0)
+	return grupo
+
+# Los vínculos de combate son índices locales, nunca identificadores de personaje.
+func remapear(grupo: Array,anteriores: Array,base: int) -> void:
+	for f in grupo:
+		var origen := anteriores.find(int(f.estado.origen))
+		f.estado.origen = origen+base if origen>=0 else -1
+		var conc: Dictionary = f.recursos.concentracion
+		if conc.is_empty(): continue
+		var objetivos := []
+		for j in conc.objetivos:
+			var nuevo := anteriores.find(int(j))
+			if nuevo>=0: objetivos.append(nuevo+base)
+		if objetivos.is_empty(): conc.clear()
+		else: conc.objetivos = objetivos
+
+func ocultos() -> bool:
+	for i in indices:
+		if m.escena.fichas[i].get("oculto_dm",false):
+			m.aviso.text = "Revelá los enemigos ocultos en Encuentros antes de copiarlos o trasladarlos."
+			return true
+	return false
+
+func copiar() -> void:
+	if indices.is_empty() or ocultos(): return
+	copia = extraer(true)
+	pegar_btn.disabled = false
+	m.aviso.text = "Copiadas %d fichas · Ctrl + V para pegar"%copia.size()
+
+func pegar() -> void:
+	if copia.is_empty(): return
+	accion = "pegar"
+	m.aviso.text = "Hacé clic en el mapa para pegar el grupo"
+
+func centro(grupo: Array) -> Vector2:
+	var suma := Vector2.ZERO
+	for f in grupo: suma += Vector2(f.x,f.y)
+	return suma/grupo.size()
+
+func duplicar() -> void:
+	if indices.is_empty() or ocultos(): return
+	var grupo := extraer(true)
+	var p := centro(grupo)
+	var paso: float = m.config.paso/m.mapa.get_width() if m.config.iman else 2.3*m.radio()/m.dimensiones().x
+	insertar(grupo,p+Vector2.RIGHT*paso*signf(0.50001-p.x))
+
+func insertar(grupo: Array,llegada: Vector2) -> void:
+	var base: int = m.escena.fichas.size()
+	remapear(grupo,range(grupo.size()),base)
+	var ocupadas := {}
+	for otra in m.escena.fichas:
+		ocupadas[Vector2i(m.posicion(otra).round())] = true
+	var d := llegada-centro(grupo)
+	for f in grupo:
+		var p := Vector2(f.x,f.y)
+		d = d.clamp(-p,Vector2.ONE-p)
+	indices = range(base,base+grupo.size())
+	for f in grupo:
+		var uv := Vector2(f.x,f.y)+d
+		m.situar(f,m.origen+uv*m.dimensiones())
+		var lugar: Vector2 = m.posicion(f)
+		if ocupadas.has(Vector2i(lugar.round())):
+			buscar_hueco(f,lugar,ocupadas)
+		ocupadas[Vector2i(m.posicion(f).round())] = true
+		m.escena.fichas.append(f)
+	futuros.clear()
+	actualizar()
+	m.marcar()
+
+func buscar_hueco(f: Dictionary,lugar: Vector2,ocupadas: Dictionary) -> void:
+	var paso: float = m.config.paso if m.config.iman else 2.2*m.radio()/m.factor()
+	var tam: Vector2 = m.mapa.get_size()
+	var prueba := {}
+	for radio in range(1,mini(ocupadas.size()+1,ceili(maxf(tam.x,tam.y)/paso))+1):
+		for j in range(-radio,radio):
+			for delta in [Vector2(radio,j),Vector2(-j,radio),Vector2(-radio,-j),Vector2(j,-radio)]:
+				var candidato: Vector2 = lugar+delta*paso
+				if not Rect2(Vector2.ZERO,tam).has_point(candidato): continue
+				m.situar(prueba,m.origen+candidato*m.factor())
+				if not ocupadas.has(Vector2i(m.posicion(prueba).round())):
+					f.x = prueba.x
+					f.y = prueba.y
+					return
+
+func directo() -> void:
+	if destinos.selected<0: return
+	var id: String = destinos.get_selected_metadata()
+	viajar(id,m.datos.escenas.get(id,{}).get("regreso",[0.5,0.5]))
+
+func viajar(id: String,punto_destino: Array) -> void:
+	if indices.is_empty():
+		m.aviso.text = "Seleccioná las fichas que van a viajar."
+		return
+	if not disponible(id) or id==m.datos.mapa or ocultos(): return
+	var origen: Dictionary = m.escena
+	var grupo := extraer(false)
+	var restantes := []
+	for i in origen.fichas.size():
+		if i not in indices: restantes.append(i)
+	# Comprobar que el destino abre antes de retirar a nadie del origen.
+	if not m.abrir(id): return
+	var p := centro(grupo)
+	origen.regreso = [p.x,p.y]
+	conservar(origen,restantes)
+	m.panel_combate.atacante = -1
+	abrir()
+	insertar(grupo,Vector2(punto_destino[0],punto_destino[1]))
+	m.aviso.text = "Traslado completado · %d fichas"%grupo.size()
+
+func conservar(origen: Dictionary,restantes: Array) -> void:
+	var quedan := []
+	for i in restantes: quedan.append(origen.fichas[i])
+	origen.fichas = quedan
+	remapear(quedan,restantes,0)
+	var c: Dictionary = origen.combate
+	var orden := []
+	var turno := 0
+	for j in c.orden.size():
+		var i := restantes.find(int(c.orden[j].i))
+		if i<0: continue
+		c.orden[j].i = i
+		orden.append(c.orden[j])
+		if j<c.turno: turno+=1
+	c.orden = orden
+	c.turno = turno if turno<orden.size() else 0
+	if orden.is_empty(): c.ronda = 0
+
+func preparar() -> void:
+	if m.escena.get("pasos",[]).size()>=100:
+		m.aviso.text = "Máximo de 100 conexiones por mapa."
+		return
+	accion = "crear"
+	m.aviso.text = "Hacé clic en el mapa para colocar la salida"
+
+func colocar(uv: Vector2) -> void:
+	if accion=="crear":
+		var id: String = destinos.get_selected_metadata()
+		if not m.escena.has("pasos"): m.escena.pasos = []
+		var llegada: Array = m.datos.escenas.get(id,{}).get("regreso",[0.5,0.5])
+		m.escena.pasos.append({"tipo":TIPOS[tipo.selected],"destino":id,"a":[uv.x,uv.y],"b":llegada.duplicate()})
+	else:
+		extremo.paso[extremo.lado] = [uv.x,uv.y]
+	actualizar()
+	refrescar_rutas()
+	m.marcar()
+
+func conexiones() -> Array:
+	var resultado := []
+	for id in m.datos.escenas:
+		for paso in m.datos.escenas[id].get("pasos",[]):
+			if id==m.datos.mapa or paso.destino==m.datos.mapa:
+				var ida: bool = id==m.datos.mapa
+				resultado.append({"paso":paso,"origen":id,"destino":paso.destino if ida else id,"lado":"a" if ida else "b"})
+	return resultado
+
+func refrescar_rutas() -> void:
+	for b in rutas.get_children():
+		rutas.remove_child(b)
+		b.queue_free()
+	var n := 0
+	for r in conexiones():
+		n+=1
+		var p: Dictionary = r.paso
+		var nombre: String = m.catalogo.maps.get(r.destino,{}).get("name","Mapa ausente")
+		var b: Button = m.boton(rutas,"%d · %s → %s"%[n,p.tipo,nombre],viajar.bind(r.destino,p.b if r.lado=="a" else p.a))
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.disabled = not disponible(r.destino) or p.get("bloqueada",false)
+		if p.get("bloqueada",false): b.text += " · Bloqueada"
+		var fila = m.fila(rutas)
+		m.expandir(m.boton(fila,"Mover",reubicar.bind(r)))
+		m.expandir(m.boton(fila,"Desbloquear" if p.get("bloqueada",false) else "Bloquear",bloquear.bind(p)))
+		m.expandir(m.boton(fila,"Quitar",confirmar.bind(r)))
+
+func bloquear(p: Dictionary) -> void:
+	p.bloqueada = not p.get("bloqueada",false)
+	m.marcar()
+	refrescar_rutas()
+
+func reubicar(r: Dictionary) -> void:
+	extremo = r
+	accion = "extremo"
+	m.aviso.text = "Hacé clic para cambiar la posición de la conexión"
+
+func confirmar(r: Dictionary) -> void:
+	m.preguntar("Quitar la conexión en ambos mapas",func():
+		var pasos: Array = m.datos.escenas[r.origen].pasos
+		for i in pasos.size():
+			if is_same(pasos[i],r.paso):
+				pasos.remove_at(i)
+				break
+		actualizar()
+		refrescar_rutas()
+		m.marcar(),true)
+
+func dibujar(t: Control) -> void:
+	if accion=="marco":
+		var rect := Rect2(inicio,fin-inicio).abs()
+		t.draw_rect(rect,Color(m.VERDE,0.15))
+		t.draw_rect(rect,m.VERDE,false,2)
+	var n := 0
+	for r in conexiones():
+		n+=1
+		var uv: Array = r.paso[r.lado]
+		var p: Vector2 = m.origen+Vector2(uv[0],uv[1])*m.dimensiones()
+		t.draw_circle(p,15,m.TINTA)
+		t.draw_arc(p,15,0,TAU,36,m.ORO,2,true)
+		t.draw_string(ThemeDB.fallback_font,p+Vector2(-15,5),str(n),HORIZONTAL_ALIGNMENT_CENTER,30,14,m.ORO)

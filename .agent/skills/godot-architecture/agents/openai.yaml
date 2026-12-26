@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot · Escenas y programación"
+  short_description: "Desarrollo en Godot · Escenas y programación"
+  default_prompt: "Usá $godot-architecture para trabajar en escenas y programación y verificar el resultado."
