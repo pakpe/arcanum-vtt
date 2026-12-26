@@ -302,7 +302,7 @@ func construir(mesa) -> void:
 	mas.tooltip_text = "Acercar"
 	var fit: Button = m.boton(cab,"",m.encuadrar)
 	fit.icon = simbolo("fit",17)
-	fit.tooltip_text = "Encuadrar (F)"
+	fit.tooltip_text = "Encuadrar mapa"
 	m.boton(cab,"Biblioteca",m.biblioteca.abrir)
 	m.dado.boton = m.boton(cab,"D20",m.dado.lanzar)
 	m.dado.boton.icon = simbolo("logo",20)
@@ -322,6 +322,10 @@ func construir(mesa) -> void:
 	m.aviso.add_theme_font_size_override("font_size",13)
 	m.aviso.modulate = HUMO
 	pie.add_child(m.aviso)
+	var buscar_global: Button = m.boton(pie,"",m.buscador.abrir)
+	buscar_global.icon = simbolo("buscar",17)
+	buscar_global.tooltip_text = "Buscar recursos y acciones"
+	buscar_global.accessibility_name = "Buscar recursos y acciones"
 	acceso_red = m.boton(pie,"Red y chat",func():
 		m.panel_chat.hide()
 		mostrar_panel(true)
@@ -468,7 +472,7 @@ func extras() -> void:
 		abrir_extra("partida"))
 	sesion = etiqueta(partida,"",14,MENTA)
 	sesion.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var guardar: Button = m.boton(partida,"Guardar partida    Ctrl+S",m.guardar)
+	var guardar: Button = m.boton(partida,"Guardar partida",m.guardar)
 	acento(guardar)
 	m.boton(partida,"Nueva partida",func(): m.preguntar("Abrir una mesa nueva sin guardar los cambios",m.nueva,m.cambios))
 	m.auto_guardado.construir(m,partida)
@@ -502,6 +506,8 @@ func extras() -> void:
 	m.boton(partida,"Mercado mágico",m.mercado.abrir)
 	partida.add_child(HSeparator.new())
 	etiqueta(partida,"INTERFAZ",12,ORO)
+	m.atajos.construir(m,partida)
+	m.buscador.construir(m,partida)
 	reducido.text = "Reducir animaciones"
 	partida.add_child(reducido)
 	reducido.toggled.connect(func(v):
@@ -509,7 +515,7 @@ func extras() -> void:
 			for b in botones.values():
 				if b.has_meta("animacion"): b.get_meta("animacion").kill()
 				b.scale=Vector2.ONE)
-	ayuda(partida,"Ctrl+S guarda la mesa abierta. Duplicar copia la última versión guardada de la partida seleccionada.")
+	ayuda(partida,"Guardar conserva la mesa abierta. Duplicar copia la última versión guardada de la partida seleccionada.")
 	for b in [m.panel_combate.siguiente,m.magia.lanzar_btn]: acento(b)
 
 var marca_medida: Label

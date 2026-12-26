@@ -567,4 +567,4 @@ func aplicar() -> void:
 	cerrar()
 	if m.estados.visible or m.recursos.visible: m.cancelar()
 	m.marcar()
-	m.aviso.text = "Hoja actualizada · Ctrl+S para guardar la partida"
+	m.aviso.text = "Hoja actualizada · Guardá la partida"

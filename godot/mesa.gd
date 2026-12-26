@@ -8,6 +8,8 @@ var diario := preload("res://diario.gd").new()
 var capas := preload("res://capas.gd").new()
 var efectos := preload("res://efectos.gd").new()
 var edicion := preload("res://edicion_tablero.gd").new(self)
+var atajos := preload("res://atajos.gd").new()
+var buscador := preload("res://buscador_global.gd").new()
 var panel_chat := preload("res://panel_chat.gd").new()
 var panel_red := preload("res://panel_red.gd").new()
 var red := preload("res://red.gd").new()
@@ -154,6 +156,7 @@ func _ready() -> void:
 	hoja.construir(self)
 	add_child(biblioteca)
 	biblioteca.construir(self)
+	atajos.iniciar()
 	if biblioteca.base!="":
 		if biblioteca.base=="user://Biblioteca": migrar_partidas(archivos.base)
 		seleccionar_campana()
@@ -207,6 +210,8 @@ func expandir(c: Control) -> void:
 	c.size_flags_horizontal = SIZE_EXPAND_FILL
 
 func interfaz() -> void:
+	add_child(atajos)
+	add_child(buscador)
 	ui.construir(self)
 	lista = ui.lista
 	var lateral := ui.lateral
@@ -682,8 +687,13 @@ func entrada(event: InputEvent) -> void:
 
 var modo_previo := Window.MODE_WINDOWED
 
+func interaccion_en_curso() -> bool:
+	return arrastre or midiendo or edicion.ocupado() or eventos.dibujando or (viajes.visible and viajes.accion in ["arrastre","marco"])
+
 func _input(e: InputEvent) -> void:
-	if e is InputEventKey and e.keycode==KEY_F11 and e.pressed and not e.echo:
+	if atajos.visible or buscador.visible or confirmar.visible or dialogo_nombre.visible: return
+	if interaccion_en_curso(): return
+	if e is InputEventKey and atajos.coincide("pantalla",e):
 		var w := get_window()
 		if w.mode==Window.MODE_FULLSCREEN:
 			w.mode = modo_previo
@@ -693,18 +703,30 @@ func _input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _unhandled_key_input(e: InputEvent) -> void:
-	if not e.pressed or e.echo or filtro.has_focus(): return
-	if (cronicas.visible or diario.visible) and e.ctrl_pressed and e.keycode==KEY_S:
+	if not e is InputEventKey or not e.pressed or e.echo: return
+	if atajos.visible or buscador.visible or confirmar.visible or dialogo_nombre.visible: return
+	if interaccion_en_curso() and e.keycode!=KEY_ESCAPE:
+		aviso.text = "Terminá el arrastre o dibujo antes de usar un atajo."
+		return
+	if atajos.coincide("buscar",e):
+		buscador.abrir()
+		get_viewport().set_input_as_handled()
+		return
+	if (cronicas.visible or diario.visible) and atajos.coincide("guardar",e):
 		guardar()
 		return
 	if get_viewport().gui_get_focus_owner() is LineEdit or get_viewport().gui_get_focus_owner() is TextEdit: return
+	if filtro.has_focus(): return
+	if atajos.coincide("guardar",e): guardar(); return
+	if atajos.coincide("encuadrar",e): encuadrar(); return
+	if atajos.coincide("biblioteca",e): biblioteca.abrir(); return
+	if atajos.coincide("diario",e): ui.mostrar_panel(true); diario.abrir(); return
 	if viajes.visible and viajes.tecla(e): return
 	if (capas.visible or efectos.visible) and edicion.tecla(e): return
-	if editando and e.ctrl_pressed and e.keycode == KEY_Z:
+	if editando and atajos.coincide("deshacer",e):
 		deshacer_niebla()
 		return
 	match e.keycode:
-		KEY_F: encuadrar()
 		KEY_ESCAPE:
 			botin.colocar = false
 			cancelar()
@@ -715,8 +737,6 @@ func _unhandled_key_input(e: InputEvent) -> void:
 			if efectos.visible or cronicas.visible or diario.visible or mezcla.visible or encuentros.visible or mercado.visible: return
 			if panel_luz.visible: borrar_luz()
 			elif not editando and not panel_combate.visible and not magia.visible and not estados.visible and not recursos.visible: quitar()
-		KEY_S:
-			if e.ctrl_pressed: guardar()
 
 func dibujar_capas(t: Control,base: Vector2,escala: float,r: float,publico: bool) -> void:
 	var tam := mapa.get_size()*escala

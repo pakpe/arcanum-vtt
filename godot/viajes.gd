@@ -120,17 +120,20 @@ func actualizar() -> void:
 
 func tecla(e: InputEventKey) -> bool:
 	if e.keycode==KEY_DELETE: return true
-	if not e.ctrl_pressed: return false
-	if accion in ["arrastre","marco"] and e.keycode in [KEY_C,KEY_V,KEY_D,KEY_Z,KEY_Y]:
+	var atajos := ["copiar","pegar","duplicar","deshacer","rehacer"]
+	var seleccionado := ""
+	for id in atajos:
+		if m.atajos.coincide(id,e): seleccionado = id; break
+	if seleccionado=="": return false
+	if accion in ["arrastre","marco"]:
 		m.aviso.text = "Terminá el arrastre antes de editar el grupo."
 		return true
-	match e.keycode:
-		KEY_C: copiar()
-		KEY_V: pegar()
-		KEY_D: duplicar()
-		KEY_Z: revertir(e.shift_pressed)
-		KEY_Y: revertir(true)
-		_: return false
+	match seleccionado:
+		"copiar": copiar()
+		"pegar": pegar()
+		"duplicar": duplicar()
+		"deshacer": revertir(false)
+		"rehacer": revertir(true)
 	return true
 
 func entrada(e: InputEvent) -> bool:
@@ -293,7 +296,7 @@ func copiar() -> void:
 	if indices.is_empty() or ocultos(): return
 	copia = extraer(true)
 	pegar_btn.disabled = false
-	m.aviso.text = "Copiadas %d fichas · Ctrl + V para pegar"%copia.size()
+	m.aviso.text = "Copiadas %d fichas · Usá Pegar para colocarlas"%copia.size()
 
 func pegar() -> void:
 	if copia.is_empty(): return

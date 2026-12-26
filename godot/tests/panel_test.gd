@@ -7,6 +7,8 @@ func esperar() -> void:
 	for i in 8: await process_frame
 
 func probar() -> void:
+	# El controlador headless usa 64×64 por defecto; probar un tamaño de ventana real.
+	if DisplayServer.get_name()=="headless": root.size = Vector2i(1280,720)
 	var m = preload("res://mesa.tscn").instantiate()
 	root.add_child(m)
 	await esperar()

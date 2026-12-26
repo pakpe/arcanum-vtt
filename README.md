@@ -1,5 +1,13 @@
 # Arcanum para Godot
 
+### Buscador y atajos
+
+Abrí el buscador con **Ctrl+K**, con la lupa inferior o desde **Partida → Buscar recursos y acciones**. Encontrá acciones por nombre y mapas, personajes, ilustraciones y audio de la historia seleccionada por nombre, archivo o etiquetas; la búsqueda ignora mayúsculas y tildes. Los recursos archivados no aparecen. Al abrir un resultado de recurso se selecciona en Biblioteca sin reproducirlo ni publicarlo.
+
+En **Partida → Configurar atajos** podés reasignar búsqueda, guardado, encuadre, pantalla completa, Biblioteca, diario, copiar, pegar, duplicar, deshacer y rehacer. Elegí una acción y pulsá **Ctrl+letra** o una tecla **F1–F12**; la tecla F sin modificadores se admite para encuadrar. Arcanum rechaza combinaciones duplicadas, Ctrl+A, Ctrl+X y Ctrl+Mayús+Z; esta última permanece disponible para rehacer. Esc cancela la captura y **Restablecer valores iniciales** recupera los predeterminados. Los atajos se guardan en este equipo, fuera de la partida y del ZIP.
+
+Las combinaciones mencionadas en el resto de esta guía son los valores iniciales. Los atajos de edición actúan en el panel correspondiente y no sustituyen la edición normal dentro de los campos de texto. Para proteger una operación en curso, terminá el arrastre o dibujo antes de usar un atajo global.
+
 ### Historial de versiones
 
 En **Partida**, seleccioná una partida guardada y buscá **Historial de la partida seleccionada**. Cada guardado manual posterior al primero conserva la versión anterior, hasta un máximo de 20 versiones por partida. Las versiones más antiguas se retiran al superar ese límite. Las partidas existentes empiezan a generar historial a partir de su próximo guardado.

@@ -66,7 +66,7 @@ func construir(panel: Control) -> void:
 	var rehacer_btn: Button = m.boton(fila,"Rehacer",revertir.bind(true))
 	for b in [copiar_btn,pegar_btn,deshacer_btn,rehacer_btn]: m.expandir(b)
 	controles.append({"panel":panel,"copiar":copiar_btn,"pegar":pegar_btn,"deshacer":deshacer_btn,"rehacer":rehacer_btn})
-	m.ui.ayuda(panel,"Objetos, notas, áreas, puertas y cofres · Ctrl+C / Ctrl+V · Ctrl+Z / Ctrl+Y")
+	m.ui.ayuda(panel,"Objetos, notas, áreas, puertas y cofres · atajos configurables en Partida")
 	actualizar()
 
 func actualizar() -> void:
@@ -103,13 +103,11 @@ func pegar() -> void:
 	m.aviso.text = "Hacé clic en el mapa para pegar. Esc cancela."
 
 func tecla(e: InputEventKey) -> bool:
-	if not e.ctrl_pressed: return false
-	match e.keycode:
-		KEY_C: copiar()
-		KEY_V: pegar()
-		KEY_Z: revertir(e.shift_pressed)
-		KEY_Y: revertir(true)
-		_: return false
+	if m.atajos.coincide("copiar",e): copiar()
+	elif m.atajos.coincide("pegar",e): pegar()
+	elif m.atajos.coincide("deshacer",e): revertir(false)
+	elif m.atajos.coincide("rehacer",e): revertir(true)
+	else: return false
 	return true
 
 func entrada(e: InputEvent) -> bool:

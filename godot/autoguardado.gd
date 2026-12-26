@@ -125,7 +125,7 @@ func refrescar() -> void:
 			if anterior==entrada.ruta: lista.select(lista.item_count-1)
 	lista.visible = lista.item_count>0
 	recuperar.get_parent().visible = lista.visible
-	estado.text = "Recuperá una copia como partida nueva." if lista.visible else ("Copia local independiente de Ctrl+S." if minutos else "Solo guardado manual.")
+	estado.text = "Recuperá una copia como partida nueva." if lista.visible else ("Copia local independiente del guardado manual." if minutos else "Solo guardado manual.")
 	botones()
 
 func seleccion() -> String:
@@ -152,7 +152,7 @@ func restaurar(path: String,d: Dictionary) -> void:
 	pendiente = false
 	m.ui.info()
 	botones()
-	m.aviso.text = ("Respaldo anterior recuperado" if respaldo else "Copia recuperada")+" · Guardala con Ctrl+S y un nombre nuevo."
+	m.aviso.text = ("Respaldo anterior recuperado" if respaldo else "Copia recuperada")+" · Guardala con un nombre nuevo."
 
 func pedir_descarte() -> void:
 	var path := seleccion()

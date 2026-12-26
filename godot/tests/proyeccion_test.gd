@@ -1,6 +1,8 @@
 extends SceneTree
 
 func _initialize() -> void:
+	if DisplayServer.get_name() == "headless":
+		root.size = Vector2i(1280,720)
 	call_deferred("probar")
 
 func esperar() -> void:
@@ -82,7 +84,7 @@ func probar() -> void:
 	assert(v.size.is_equal_approx(original.size*3))
 	assert(v.encloses(Rect2(Vector2.ONE,tam-Vector2.ONE*2)))
 	assert(m.zoom==1 and m.tablero.size==anterior)
-	m.ui.zoom(2.0)
+	m.ui.zoom(4.0)
 	assert(p.vista(tam)==v)
 	p.copiar()
 	assert(p.zoom.value>100)

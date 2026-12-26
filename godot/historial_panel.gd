@@ -68,4 +68,4 @@ func abrir(historia: String,n: int,ruta: String,hash: String) -> void:
 	m.datos.erase("nombre")
 	m.marcar()
 	m.ui.info()
-	m.aviso.text = "Versión abierta como partida nueva. Guardala con Ctrl+S."
+	m.aviso.text = "Versión abierta como partida nueva. Guardala con un nombre."

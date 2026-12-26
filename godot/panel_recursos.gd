@@ -89,7 +89,7 @@ func abrir() -> void:
 	m.elegido = indice
 	m.ui.activar(self,"recursos")
 	m.actualizar()
-	m.aviso.text = "Los cambios se aplican al instante · Ctrl+S para guardar"
+	m.aviso.text = "Los cambios se aplican al instante · Guardá la partida"
 
 func cargar(i: int) -> void:
 	revisando = true

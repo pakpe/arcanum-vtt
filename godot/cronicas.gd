@@ -140,7 +140,7 @@ func importar_texto(path: String) -> void:
 	privado.deselect()
 	privado.insert_text_at_caret(total.substr(privado.text.length()))
 	editar_privado()
-	estado.text = "Texto añadido a la crónica privada. Guardá con Ctrl+S."
+	estado.text = "Texto añadido a la crónica privada. Guardá la partida."
 
 func editar_privado() -> void:
 	if cargando or not visible: return

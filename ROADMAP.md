@@ -6,7 +6,7 @@ El objetivo es preparar, dirigir y trasladar una campaña completa desde la apli
 
 Las casillas marcadas indican funciones implementadas en Godot. Las abiertas indican trabajo pendiente o una prueba que todavía hay que realizar. La etapa 0 está entregada, la etapa 1 está validada en una simulación de instalación limpia, las etapas 2 y 3 tienen sus funciones implementadas y la etapa 4 ya permite jugar en red local con invitaciones individuales. Se mantienen los valores actuales de las cuatro fichas revisadas.
 
-**Etapa 5 en curso.** Autoguardado, historial de versiones, continuidad entre mapas, encuentros, equipamiento, eventos, diario y edición de elementos del tablero implementados. Siguen los atajos y la búsqueda, y la prueba de cierre. Las tres validaciones físicas quedan aplazadas y no bloquean esta etapa.
+**Etapa 5 completada mediante pruebas aisladas.** Autoguardado, historial de versiones, continuidad entre mapas, encuentros, equipamiento, eventos, diario, edición del tablero, atajos y búsqueda implementados. Las tres validaciones físicas quedan aplazadas.
 
 | Área | Disponible | Falta o requiere atención |
 |---|---|---|
@@ -146,9 +146,9 @@ La importación ya usaba el mayor de los dos valores de PG para evitar que los a
 - [x] Consultar y abrir hasta 20 versiones anteriores por partida como una partida nueva. El historial local acompaña a la papelera y se elimina con la partida al borrarla definitivamente.
 - [x] Seleccionar, mover, copiar, pegar y duplicar varias fichas. Deshacer y rehacer hasta 30 movimientos sin salir del panel Grupo y viajes.
 - [x] Ampliar deshacer y rehacer a la edición de entorno, notas, áreas y puertas, y a las copias de fichas. Copiar y pegar también entorno, notas, áreas, puertas y cofres; conservar el carácter privado de las notas y no duplicar vínculos de eventos.
-- [ ] Configurar atajos de teclado y buscar recursos y acciones desde un buscador global.
+- [x] Configurar atajos de teclado y buscar recursos y acciones desde un buscador global. Rechazar conflictos, conservar la configuración local y abrir los recursos en Biblioteca.
 
-**Cierre de etapa.** Recuperar una sesión interrumpida, trasladar al grupo, dirigir un encuentro con eventos y equipo avanzado y registrar el resultado en el diario. Verificar el traslado por ZIP y la privacidad del visor.
+- [x] **Cierre de etapa mediante prueba aislada.** Recuperar una copia automática, trasladar al grupo, desplegar un encuentro con un evento y equipo avanzado, registrar la sesión y trasladarla por ZIP. Comprobar la vista lógica del jugador y comparar el renderizado público antes y después de editar un secreto. La recuperación también se verificó en dos procesos separados; las pruebas físicas siguen aplazadas.
 
 ## Verificación para cada entrega
 
