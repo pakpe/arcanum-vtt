@@ -14,6 +14,7 @@ var resumen := TextEdit.new()
 var ultimo := Label.new()
 var estado := Label.new()
 var misiones := preload("res://misiones_diario.gd").new()
+var registro := preload("res://registro_diario.gd").new()
 
 static func entero(v: Variant, minimo: int, maximo: int) -> bool:
 	return (v is int or v is float) and is_finite(float(v)) and float(v) == floor(float(v)) and v >= minimo and v <= maximo
@@ -30,6 +31,7 @@ static func fecha_valida(f: Variant) -> bool:
 static func valida(d: Variant) -> bool:
 	if not d is Dictionary or not fecha_valida(d.get("fecha")): return false
 	if not preload("res://misiones_diario.gd").valida(d.get("misiones",[])): return false
+	if d.has("registro") and not preload("res://registro_diario.gd").valida(d.registro): return false
 	var sesiones = d.get("sesiones")
 	if not sesiones is Array or sesiones.size() > MAX_SESIONES: return false
 	var anterior := 0
@@ -85,6 +87,8 @@ func construir(mesa) -> void:
 	add_child(estado)
 	add_child(misiones)
 	misiones.construir(m,self)
+	add_child(registro)
+	registro.construir(m,self)
 	m.boton(self,"Cerrar panel",m.cancelar)
 
 func abrir() -> void:
@@ -98,6 +102,7 @@ func abrir() -> void:
 	cargando = false
 	refrescar(-1)
 	misiones.abrir()
+	registro.abrir()
 
 func fecha_formulario() -> Dictionary:
 	return {"dia":int(dia.value),"mes":int(mes.value),"anio":int(anio.value)}

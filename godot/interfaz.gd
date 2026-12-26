@@ -483,6 +483,7 @@ func extras() -> void:
 		var boton_guardado: Button = m.boton(fila_guardadas,accion,fn)
 		m.expandir(boton_guardado)
 		m.acciones_partida.append(boton_guardado)
+	m.historial.construir(m,partida)
 	partida.add_child(m.papelera)
 	m.papelera.text = "Papelera de la historia"
 	var papelera := VBoxContainer.new()
@@ -524,6 +525,7 @@ func abrir_extra(id: String) -> void:
 	m.cancelar()
 	scroll.scroll_vertical = 0
 	var destino := visor if id=="visor" else partida
+	if id=="partida": m.historial.refrescar()
 	activar(destino,id)
 	info()
 

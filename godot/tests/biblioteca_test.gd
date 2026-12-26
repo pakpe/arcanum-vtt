@@ -181,6 +181,23 @@ func probar() -> void:
 		misiones.texto_objetivo.text = "Objetivo %d" % i
 		misiones.estado_objetivo.select(i)
 		misiones.guardar_objetivo()
+	var registro = m.diario.registro
+	registro.nombre.text = "Aldara"
+	registro.publico.text = "Guardiana"
+	registro.privado.text = "Secreto del máster"
+	registro.compartible.button_pressed = true
+	registro.guardar()
+	var aldara: String = registro.seleccionado
+	registro.nuevo()
+	registro.nombre.text = "Hermandad"
+	registro.tipo.select(2)
+	registro.compartible.button_pressed = true
+	registro.guardar()
+	registro.refrescar(aldara)
+	registro.texto_publico.text = "Aliada"
+	registro.texto_privado.text = "Espía"
+	registro.compartir_relacion.button_pressed = true
+	registro.guardar_relacion()
 	assert(m.archivos.guardar(1,m.datos))
 	b.abrir()
 	assert(paquete.exportar(dir,b.historia,dir+"/completo.zip",true))
@@ -220,6 +237,11 @@ func probar() -> void:
 	assert(guardada.diario.misiones[0].objetivos[0].estado=="activa")
 	assert(guardada.diario.misiones[0].objetivos[1].estado=="completada")
 	assert(guardada.diario.misiones[0].objetivos[2].estado=="fallida")
+	assert(guardada.diario.registro.entidades.size()==2 and guardada.diario.registro.relaciones.size()==1)
+	assert(guardada.diario.registro.entidades[0].privado=="Secreto del máster")
+	assert(guardada.diario.registro.relaciones[0].privado=="Espía")
+	assert(guardada.diario.registro.relaciones[0].origen==guardada.diario.registro.entidades[0].id)
+	assert(guardada.diario.registro.relaciones[0].destino==guardada.diario.registro.entidades[1].id)
 	assert(guardada.historia==completa and guardada.mapa!=id and m.archivos.cargar(7).mapa==guardada.mapa)
 	assert(m.archivos.cargar(7).nombre=="El último portal" and m.archivos.cargar(2).is_empty())
 	m.restaurar(guardada)

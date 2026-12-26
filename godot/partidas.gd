@@ -2,6 +2,7 @@ extends RefCounted
 
 const Efectos = preload("res://efectos.gd")
 const Identidades = preload("res://identidades.gd")
+const Historial = preload("res://historial_archivos.gd")
 var catalogo: Dictionary
 var base: String
 var historia := ""
@@ -187,23 +188,28 @@ func listar() -> Array[int]:
 
 func libre() -> int:
 	var n := 1
-	for id in listar():
-		if id!=n: break
+	var ocupados := listar()
+	while n in ocupados or (historia!="" and FileAccess.file_exists(Historial.mapa(self,n))):
 		n += 1
 	return n
 
 func eliminar(n: int) -> bool:
 	if n<=0: return false
+	if not Historial.raiz_segura(self): return false
 	var path := ruta(n)
 	var bak := path+".bak"
 	if not FileAccess.file_exists(path) and not FileAccess.file_exists(bak): return false
 	var dir := base.get_base_dir().path_join(".papelera").path_join(str(n))
 	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))!=OK: return false
 	var destino := dir.path_join(str(Time.get_unix_time_from_system())+".json")
-	if FileAccess.file_exists(destino) or FileAccess.file_exists(destino+".bak"): return false
-	if FileAccess.file_exists(bak) and DirAccess.rename_absolute(bak,destino+".bak")!=OK: return false
+	if FileAccess.file_exists(destino) or FileAccess.file_exists(destino+".bak") or FileAccess.file_exists(destino+".historial"): return false
+	if not Historial.mover_mapa(Historial.mapa(self,n),destino+".historial"): return false
+	if FileAccess.file_exists(bak) and DirAccess.rename_absolute(bak,destino+".bak")!=OK:
+		Historial.mover_mapa(destino+".historial",Historial.mapa(self,n))
+		return false
 	if FileAccess.file_exists(path) and DirAccess.rename_absolute(path,destino)!=OK:
 		if FileAccess.file_exists(destino+".bak"): DirAccess.rename_absolute(destino+".bak",bak)
+		Historial.mover_mapa(destino+".historial",Historial.mapa(self,n))
 		return false
 	return true
 
@@ -242,31 +248,44 @@ func en_papelera(path: String) -> bool:
 
 func destruir(path: String) -> bool:
 	if not en_papelera(path): return false
+	if not Historial.borrar_papelera(self,path): return false
 	for archivo in [path+".bak",path]:
 		if FileAccess.file_exists(archivo) and DirAccess.remove_absolute(archivo)!=OK: return false
 	return true
 
 func restaurar(path: String,nombre: String) -> int:
 	if not en_papelera(path): return 0
+	if not Historial.raiz_segura(self): return 0
 	var d := leer_con_respaldo(path)
 	if d.is_empty(): return 0
 	var n := libre()
 	var destino := ruta(n)
 	d.nombre = nombre
 	if not guardar(n,d): return 0
+	if not Historial.mover_mapa(path+".historial",Historial.mapa(self,n)):
+		DirAccess.remove_absolute(destino)
+		return 0
 	var original := path if FileAccess.file_exists(path) else path+".bak"
 	var respaldo := original==path and FileAccess.file_exists(path+".bak")
 	if respaldo and DirAccess.rename_absolute(path+".bak",destino+".bak")!=OK:
+		Historial.mover_mapa(Historial.mapa(self,n),path+".historial")
 		DirAccess.remove_absolute(destino)
 		return 0
 	if DirAccess.remove_absolute(original)!=OK:
 		if respaldo: DirAccess.rename_absolute(destino+".bak",path+".bak")
+		Historial.mover_mapa(Historial.mapa(self,n),path+".historial")
 		DirAccess.remove_absolute(destino)
 		return 0
 	return n
 
 func guardar(slot: int, datos: Dictionary) -> bool:
-	return escribir(ruta(slot),datos)
+	if historia=="":
+		return escribir(ruta(slot),datos)
+	if slot<=0 or not valida(datos) or datos.get("historia",historia)!=historia: return false
+	if not Historial.capturar(self,slot): return false
+	if not escribir(ruta(slot),datos): return false
+	Historial.podar(self,slot)
+	return true
 
 func escribir(path: String,datos: Dictionary,recuperacion := false) -> bool:
 	var tmp := path + ".tmp"

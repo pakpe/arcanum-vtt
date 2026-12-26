@@ -1,5 +1,13 @@
 # Arcanum para Godot
 
+### Historial de versiones
+
+En **Partida**, seleccioná una partida guardada y buscá **Historial de la partida seleccionada**. Cada guardado manual posterior al primero conserva la versión anterior, hasta un máximo de 20 versiones por partida. Las versiones más antiguas se retiran al superar ese límite. Las partidas existentes empiezan a generar historial a partir de su próximo guardado.
+
+Elegí una fecha y pulsá **Abrir versión anterior**. Tras confirmar, se abre como una partida nueva sin reemplazar la versión actual; guardala con Ctrl+S y un nombre para conservarla. Una versión dañada o con recursos faltantes aparece como no disponible. Al mover una partida a la papelera, su historial la acompaña; al restaurarla vuelve con ella. La eliminación definitiva también elimina su historial.
+
+El historial se guarda solo en este equipo y no se incluye en el ZIP. Para trasladar una versión anterior, abrila y guardala como partida nueva antes de exportar con **Incluir partidas en ZIP**. El autoguardado mantiene su recuperación independiente y no añade versiones a este historial.
+
 ### Diario de campaña
 
 Abrí **Diario de campaña** en la barra lateral. El diario es privado del máster y pertenece a la partida completa, no a un mapa. Elegí día, mes y año y pulsá **Fijar fecha**, o usá **Avanzar un día**. El calendario sigue las reglas gregorianas, incluidos los años bisiestos; admite años del 1 al 9999.
@@ -9,6 +17,10 @@ Pulsá **+ Nueva sesión**, escribí un título y un resumen y elegí **Guardar 
 Los cambios se conservan al guardar la partida o mediante el autoguardado configurado. Para trasladar el diario, marcá **Incluir partidas en ZIP** al exportar la historia. Los diarios contienen notas privadas del máster: compartí ese ZIP solo con quienes deban verlas. Las partidas anteriores se abren con el diario vacío.
 
 En **Misiones**, dentro del diario, creá misiones principales o secundarias con una descripción privada y estado activo, completado o fallido. Guardá primero la misión y añadí sus objetivos; cada objetivo tiene su propio estado. Seleccioná una misión u objetivo para editarlos, y usá los botones de eliminación para retirarlos con confirmación. Guardá las ediciones de cada formulario antes de cambiar de selección y guardá la partida para conservarlas. El diario admite hasta 200 misiones y 50 objetivos por misión; viajan con las partidas incluidas en el ZIP.
+
+En **Personajes y facciones** registrá PNJ, personajes y facciones. Cada registro tiene nombre, información pública y notas privadas. Guardá al menos dos registros para añadir una relación desde uno hacia otro: escribí su descripción pública o privada y guardala. Las relaciones entrantes permiten volver al registro de origen. Cambiar un nombre conserva sus relaciones; eliminar un registro, previa confirmación, elimina también las relaciones vinculadas.
+
+Todo permanece privado hasta elegir **Mostrar información pública en visor**. Para incluir un nombre, autorizá y guardá su registro; para incluir una relación, autorizala y guardala también, y autorizá el registro de destino. Solo se publican el nombre, el texto público y las relaciones autorizadas que caben en la publicación; las notas privadas nunca se incluyen. Se muestra una copia: las ediciones posteriores no cambian lo que ya se ve hasta volver a publicar o pulsar **Retirar publicación**. El registro admite 200 entradas y 500 relaciones. Guardá la partida y marcá **Incluir partidas en ZIP** para trasladarlo; ese ZIP también contiene las notas privadas.
 
 Abrí **Biblioteca** junto al zoom para importar mapas, retratos, ilustraciones y audio. **Abrir carpeta** muestra las copias guardadas por categoría. **Archivar** permite quitar un recurso del listado y recuperarlo desde **Archivados**. Si falta un archivo, elegí la historia y usá **Volver a vincular**.
 

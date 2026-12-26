@@ -88,6 +88,7 @@ var pendiente := ""
 var arrastre := false
 var offset := Vector2.ZERO
 var auto_guardado = preload("res://autoguardado.gd").new()
+var historial = preload("res://historial_panel.gd").new()
 var cambios := false:
 	set(valor):
 		cambios = valor
@@ -889,6 +890,7 @@ func refrescar_slots() -> void:
 	slots.disabled = nombres.is_empty()
 	if slots.disabled: slots.text = "Sin partidas guardadas"
 	for b in acciones_partida: b.disabled = slots.disabled
+	historial.refrescar()
 	refrescar_papelera()
 
 func refrescar_papelera() -> void:
@@ -924,6 +926,7 @@ func recuperar_eliminada() -> void:
 	if n>0:
 		mostrar_partida(n,archivos.cargar(n))
 		slots.select(slots.get_item_index(n))
+		historial.refrescar()
 		aviso.text = "Restaurada · "+nombre+" · Pulsá Retomar para abrirla."
 	else: aviso.text = "No se pudo restaurar. Revisá los recursos de la historia."
 	refrescar_papelera()
@@ -978,6 +981,7 @@ func aplicar_nombre() -> void:
 	if es_activa(n): datos.nombre = nombre
 	mostrar_partida(n,copia)
 	slots.select(slots.get_item_index(n))
+	historial.refrescar()
 	ui.info()
 	aviso.text = ("Copia creada · " if operacion=="Duplicar" else "Nuevo nombre · ")+nombre
 
@@ -1014,6 +1018,7 @@ func escribir(n: int,nombre := "") -> void:
 		auto_guardado.completar()
 		mostrar_partida(n,copia)
 		slots.select(slots.get_item_index(n))
+		historial.refrescar()
 		actualizar()
 		aviso.text = "Guardada · "+nombres[n]
 	else:
