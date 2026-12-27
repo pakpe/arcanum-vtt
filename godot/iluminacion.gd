@@ -1,7 +1,7 @@
 extends RefCounted
 
-const TIPOS := ["Antorcha", "Farol", "Fuego azul", "Orbe arcano"]
-const COLORES := [Color("ff9b32"), Color("fff1b9"), Color("4bcaff"), Color("c682ff")]
+const TIPOS := ["Antorcha", "Farol", "Fuego azul", "Orbe arcano", "Luz lunar", "Luz sagrada", "Fuego verde", "Resplandor rojo"]
+const COLORES := [Color("ff9b32"), Color("fff1b9"), Color("4bcaff"), Color("c682ff"), Color("c8ddff"), Color("ffdd72"), Color("87ec75"), Color("ff6464")]
 const MAX_LUCES := 24
 const MAX_MUROS := 48
 const MAX_PUERTAS := 16
@@ -29,7 +29,7 @@ static func valida(d: Variant) -> bool:
 	if not d.get("muros") is Array or d.muros.size()>MAX_MUROS: return false
 	for l in d.luces:
 		if not l is Dictionary or not rango(l.get("x"),0,1) or not rango(l.get("y"),0,1): return false
-		if not rango(l.get("tipo"),0,3) or l.tipo!=int(l.tipo) or not rango(l.get("radio"),0.5,20) or not rango(l.get("potencia"),10,200): return false
+		if not rango(l.get("tipo"),0,TIPOS.size()-1) or l.tipo!=int(l.tipo) or not rango(l.get("radio"),0.5,20) or not rango(l.get("potencia"),10,200): return false
 		if not l.get("encendida") is bool: return false
 	for m in d.muros:
 		if not tramo_valido(m): return false

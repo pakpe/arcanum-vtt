@@ -56,7 +56,7 @@ void fragment() {
 			vec3 tinte = tonos[i].rgb;
 			float tiempo = animar ? TIME : 0.0;
 			float fase = tiempo*5.0+float(i)*29.7;
-			bool fuego = tonos[i].w==0.0 || tonos[i].w==2.0;
+			bool fuego = tonos[i].w==0.0 || tonos[i].w==2.0 || tonos[i].w==6.0 || tonos[i].w==7.0;
 			float pulso = fuego ? 1.0+0.065*sin(fase*1.9)+0.04*sin(fase*4.3) : 1.0+0.025*sin(fase*0.4);
 			float borde = 1.0-smoothstep(0.77,1.0,d);
 			iluminada = max(iluminada,borde);

@@ -197,8 +197,8 @@ func decorar_boton(nodo: Node) -> void:
 	if id.is_empty(): id = icono_contexto(b)
 	b.icon = simbolo(id,16)
 	b.set_meta("icono_automatico",b.icon)
-	b.add_theme_color_override("icon_normal_color",ORO)
-	b.add_theme_color_override("icon_disabled_color",HUMO)
+	if not b.has_theme_color_override("icon_normal_color"): b.add_theme_color_override("icon_normal_color",ORO)
+	if not b.has_theme_color_override("icon_disabled_color"): b.add_theme_color_override("icon_disabled_color",HUMO)
 
 func nodo_anadido(nodo: Node) -> void:
 	if nodo is Button:

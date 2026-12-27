@@ -226,6 +226,7 @@ func interfaz() -> void:
 	marcas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	marcas.draw.connect(dibujar_marcas)
 	tablero.gui_input.connect(entrada)
+	tablero.set_drag_forwarding(Callable(),puede_soltar_luz,soltar_luz)
 	tablero.resized.connect(redimensionar_tablero)
 	filtro.placeholder_text = "Buscar por nombre…"
 	filtro.clear_button_enabled = true
@@ -1397,20 +1398,28 @@ func crear_luces() -> void:
 	accion_luz.opciones(["Colocar o mover","Dibujar muro","Borrar muro"])
 	accion_luz.item_selected.connect(cambiar_accion)
 	panel_luz.add_child(accion_luz)
+	ui.etiqueta(panel_luz,"ARRASTRÁ UNA LUZ AL MAPA",14,ORO)
+	tipo_luz.opciones(Luz.TIPOS)
+	tipo_luz.columns = 4
+	tipo_luz.item_selected.connect(elegir_tipo_luz)
+	tipo_luz.resized.connect(ajustar_paleta_luces)
+	panel_luz.add_child(tipo_luz)
+	for i in Luz.TIPOS.size():
+		var b: Button = tipo_luz.get_child(i)
+		b.custom_minimum_size.y = 72
+		b.clip_text = true
+		b.add_theme_font_size_override("font_size",11)
+		b.tooltip_text = "Arrastrar al mapa · "+Luz.TIPOS[i]
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.add_theme_color_override("icon_normal_color",Luz.COLORES[i])
+		b.set_drag_forwarding(datos_arrastre_luz.bind(i,b),Callable(),Callable())
+	ajustar_paleta_luces.call_deferred()
+	ui.ayuda(panel_luz,"Arrastrá una luz al mapa. Para moverla, arrastrala en el tablero; seleccionala para ajustar o quitarla.")
 	var crear_luz = ui.columnas(panel_luz,2)
-	var nueva_luz = boton(crear_luz,"Nueva luz",func():
-		accion_luz.select(0)
-		cambiar_accion(0)
-		campos_luz.encendida.set_pressed_no_signal(true)
-		aviso.text = "Elegí un tipo de luz y hacé clic en el mapa")
-	expandir(nueva_luz)
 	var nueva_puerta = boton(crear_luz,"Puerta",efectos.nueva_puerta)
 	nueva_puerta.tooltip_text = "Colocar puerta de roble"
 	expandir(nueva_puerta)
-	ui.etiqueta(panel_luz,"Tipo de luz",14,ORO)
-	tipo_luz.opciones(Luz.TIPOS)
-	tipo_luz.item_selected.connect(editar_luz.bind("tipo"))
-	panel_luz.add_child(tipo_luz)
 	campo_luz("radio","Radio (casillas)",0.5,20,0.5)
 	campo_luz("potencia","Intensidad (%)",10,200,5)
 	var opciones := fila(panel_luz)
@@ -1498,13 +1507,47 @@ func cambiar_accion(i: int) -> void:
 	moviendo_luz = false
 	trazar_muro = false
 	seleccionar_luz(-1)
-	aviso.text = ["Clic para colocar   ·   Arrastrá una luz para moverla","Arrastrá de un extremo al otro del muro","Clic sobre el muro que quieras borrar"][i]
+	aviso.text = ["Arrastrá una luz desde el panel al mapa · Arrastrá una luz del mapa para moverla","Arrastrá de un extremo al otro del muro","Clic sobre el muro que quieras borrar"][i]
+
+func ajustar_paleta_luces() -> void:
+	var separacion := tipo_luz.get_theme_constant("h_separation")
+	var lado := maxf(1.0,floorf((tipo_luz.size.x-separacion*3.0)/4.0))
+	for b in tipo_luz.get_children():
+		if b is Button and not is_equal_approx(b.custom_minimum_size.y,lado): b.custom_minimum_size.y = lado
+
+func elegir_tipo_luz(i: int) -> void:
+	if accion_luz.selected!=0: accion_luz.select(0)
+	seleccionar_luz(-1)
+	tipo_luz.select(i)
+	aviso.text = "Arrastrá %s al mapa"%Luz.TIPOS[i]
+
+func datos_arrastre_luz(_pos: Vector2,i: int,b: Button) -> Variant:
+	if not panel_luz.visible or i<0 or i>=Luz.TIPOS.size(): return null
+	var vista := Label.new()
+	vista.text = Luz.TIPOS[i]
+	vista.add_theme_color_override("font_color",Luz.COLORES[i])
+	vista.add_theme_stylebox_override("normal",ui.caja(Color("191d2d"),Luz.COLORES[i],8,8))
+	b.set_drag_preview(vista)
+	return {"arcanum_luz":get_instance_id(),"tipo":i}
+
+func puede_soltar_luz(pos: Vector2,datos: Variant) -> bool:
+	return panel_luz.visible and datos is Dictionary and datos.get("arcanum_luz")==get_instance_id() and datos.get("tipo") is int and datos.tipo>=0 and datos.tipo<Luz.TIPOS.size() and Rect2(origen,dimensiones()).has_point(pos) and luz.datos.luces.size()<Luz.MAX_LUCES
+
+func soltar_luz(pos: Vector2,datos: Variant) -> void:
+	if not puede_soltar_luz(pos,datos): return
+	var uv: Vector2 = (pos-origen)/dimensiones()
+	accion_luz.select(0)
+	moviendo_luz = false
+	trazar_muro = false
+	luz.datos.luces.append({"x":uv.x,"y":uv.y,"tipo":datos.tipo,"radio":campos_luz.radio.value,"potencia":campos_luz.potencia.value,"encendida":campos_luz.encendida.button_pressed})
+	seleccionar_luz(luz.datos.luces.size()-1)
+	marcar()
 
 func seleccionar_luz(i: int) -> void:
 	fuente = i
 	quitar_luz.disabled = i<0
 	if i>=0:
-		aviso.text = "Editando luz %d   ·   Nueva luz para elegir otro tipo" % (i+1)
+		aviso.text = "Editando luz %d · Arrastrá otra desde la paleta para añadirla" % (i+1)
 		var l = luz.datos.luces[i]
 		tipo_luz.select(int(l.tipo))
 		campos_luz.radio.set_value_no_signal(l.radio)
