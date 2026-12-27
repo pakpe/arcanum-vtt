@@ -116,7 +116,7 @@ var campanas := OptionButton.new()
 var titulo := Label.new()
 var aviso := Label.new()
 var detalle := Label.new()
-var acciones := HBoxContainer.new()
+var acciones := GridContainer.new()
 var grid := CheckButton.new()
 var confirmar := ConfirmationDialog.new()
 var siguiente: Callable
@@ -269,11 +269,8 @@ func interfaz() -> void:
 	detalle.clip_text = true
 	lateral.add_child(detalle)
 	lateral.add_child(acciones)
-	boton(acciones, "− PG", modificar.bind(-1))
-	boton(acciones, "+ PG", modificar.bind(1))
-	boton(acciones, "Duplicar", duplicar)
-	boton(acciones, "Quitar", quitar)
-	boton(acciones, "Hoja", hoja.abrir)
+	acciones.columns = 3
+	for b in [boton(acciones, "− PG", modificar.bind(-1)),boton(acciones, "+ PG", modificar.bind(1)),boton(acciones, "Duplicar", duplicar),boton(acciones, "Quitar", quitar),boton(acciones, "Hoja", hoja.abrir)]: expandir(b)
 	herramienta.opciones(["Mover fichas","Distancia","Círculo","Rectángulo","Cono"])
 	herramienta.item_selected.connect(elegir_herramienta)
 	ui.extras()
@@ -1077,7 +1074,16 @@ func restaurar(partida: Dictionary,n := 0) -> void:
 func crear_ajustes() -> void:
 	ajustes.size_flags_vertical = SIZE_EXPAND_FILL
 
-	boton(ajustes,"Calibrar con 3 casillas",iniciar_calibracion)
+	var acciones_ajustes = ui.columnas(ajustes,3)
+	var calibrar_btn = boton(acciones_ajustes,"Calibrar",iniciar_calibracion)
+	calibrar_btn.tooltip_text = "Calibrar con 3 casillas"
+	expandir(calibrar_btn)
+	var restablecer_btn = boton(acciones_ajustes,"Restablecer",restablecer)
+	restablecer_btn.tooltip_text = "Restablecer cuadrícula"
+	expandir(restablecer_btn)
+	var volver_btn = boton(acciones_ajustes,"Volver",mostrar_ajustes.bind(false))
+	volver_btn.tooltip_text = "Volver a la biblioteca"
+	expandir(volver_btn)
 	for k in Cuadricula.CAMPOS:
 		var campo: Array = Cuadricula.CAMPOS[k]
 		var linea := fila(ajustes)
@@ -1106,8 +1112,6 @@ func crear_ajustes() -> void:
 		check.toggled.connect(editar.bind(k))
 		ajustes.add_child(check)
 		controles[k] = check
-	boton(ajustes,"Restablecer cuadrícula",restablecer)
-	boton(ajustes,"Volver a la biblioteca",mostrar_ajustes.bind(false))
 
 func mostrar_ajustes(ver: bool) -> void:
 	cancelar()
@@ -1191,7 +1195,13 @@ func crear_niebla() -> void:
 	var globales := fila(panel_niebla)
 	expandir(boton(globales,"Cubrir todo",todo_niebla.bind(true)))
 	expandir(boton(globales,"Revelar todo",func(): preguntar("Mostrar el mapa completo a los jugadores",todo_niebla.bind(false),true)))
-	btn_deshacer = boton(panel_niebla,"Deshacer niebla   Ctrl+Z",deshacer_niebla)
+	var acciones_niebla = ui.columnas(panel_niebla,2)
+	btn_deshacer = boton(acciones_niebla,"Deshacer",deshacer_niebla)
+	btn_deshacer.tooltip_text = "Deshacer niebla · Ctrl+Z"
+	expandir(btn_deshacer)
+	var volver_niebla = boton(acciones_niebla,"Volver",cancelar)
+	volver_niebla.tooltip_text = "Volver a la mesa"
+	expandir(volver_niebla)
 	panel_niebla.add_child(HSeparator.new())
 	deslizador(opacidad_master,"Oscuridad del máster",10,85,40,"%")
 	pausa.text = "Pausar proyección"
@@ -1200,7 +1210,6 @@ func crear_niebla() -> void:
 			btn_visor.text = "Cerrar visor (pausa)" if v else "Cerrar visor"
 		actualizar())
 	panel_niebla.add_child(pausa)
-	boton(panel_niebla,"Volver a la mesa",cancelar)
 	tablero.mouse_exited.connect(tablero.queue_redraw)
 
 func deslizador(slider: HSlider, texto: String, minimo: int, maximo: int, valor: int, unidad: String) -> void:
@@ -1388,11 +1397,16 @@ func crear_luces() -> void:
 	accion_luz.opciones(["Colocar o mover","Dibujar muro","Borrar muro"])
 	accion_luz.item_selected.connect(cambiar_accion)
 	panel_luz.add_child(accion_luz)
-	boton(panel_luz,"Nueva luz",func():
+	var crear_luz = ui.columnas(panel_luz,2)
+	var nueva_luz = boton(crear_luz,"Nueva luz",func():
 		accion_luz.select(0)
 		cambiar_accion(0)
 		campos_luz.encendida.set_pressed_no_signal(true)
 		aviso.text = "Elegí un tipo de luz y hacé clic en el mapa")
+	expandir(nueva_luz)
+	var nueva_puerta = boton(crear_luz,"Puerta",efectos.nueva_puerta)
+	nueva_puerta.tooltip_text = "Colocar puerta de roble"
+	expandir(nueva_puerta)
 	ui.etiqueta(panel_luz,"Tipo de luz",14,ORO)
 	tipo_luz.opciones(Luz.TIPOS)
 	tipo_luz.item_selected.connect(editar_luz.bind("tipo"))
@@ -1409,7 +1423,6 @@ func crear_luces() -> void:
 	expandir(quitar_luz)
 	estado_luz.modulate = ORO
 	panel_luz.add_child(estado_luz)
-	boton(panel_luz,"Puerta de roble…",efectos.nueva_puerta)
 	panel_luz.add_child(HSeparator.new())
 	ui.etiqueta(panel_luz,"Automatización de luces",14,ORO)
 	var ronda_auto := SpinBox.new()
@@ -1417,19 +1430,28 @@ func crear_luces() -> void:
 	ronda_auto.max_value = 9999
 	ronda_auto.prefix = "Ronda"
 	panel_luz.add_child(ronda_auto)
-	boton(panel_luz,"Programar encendido",func():
+	var acciones_luz = ui.columnas(panel_luz,2)
+	var programar = boton(acciones_luz,"Programar",func():
 		escena.evento_luces = {"ronda":int(ronda_auto.value),"ejecutado":false,"suspendido":false}
 		aviso.text = "Encendido programado para la ronda %d"%int(ronda_auto.value)
 		marcar())
-	boton(panel_luz,"Suspender o reanudar evento",func():
+	programar.tooltip_text = "Programar encendido"
+	expandir(programar)
+	var suspender = boton(acciones_luz,"Suspender",func():
 		if not escena.has("evento_luces"): return
 		escena.evento_luces.suspendido = not escena.evento_luces.suspendido
 		aviso.text = "Evento suspendido" if escena.evento_luces.suspendido else "Evento reanudado"
 		marcar())
-	boton(panel_luz,"Palanca · alternar luces",func():
+	suspender.tooltip_text = "Suspender o reanudar evento"
+	expandir(suspender)
+	var palanca = boton(acciones_luz,"Palanca",func():
 		for l in luz.datos.luces: l.encendida = not l.encendida
 		marcar())
-	boton(panel_luz,"Volver a la mesa",cancelar)
+	palanca.tooltip_text = "Alternar luces"
+	expandir(palanca)
+	var volver = boton(acciones_luz,"Volver",cancelar)
+	volver.tooltip_text = "Volver a la mesa"
+	expandir(volver)
 
 func ejecutar_evento_luces() -> void:
 	var evento = escena.get("evento_luces",{})

@@ -40,8 +40,11 @@ func construir(mesa, panel_diario) -> void:
 	m.ui.etiqueta(self,"MISIONES · SOLO MÁSTER",12,m.ORO)
 	lista.fit_to_longest_item = false
 	lista.item_selected.connect(elegir)
-	add_child(lista)
-	m.boton(self,"+ Nueva misión",nueva)
+	var seleccion_mision = m.ui.columnas(self,2)
+	seleccion_mision.add_child(lista)
+	m.expandir(lista)
+	var nueva_btn = m.boton(seleccion_mision,"Nueva",nueva)
+	nueva_btn.tooltip_text = "Nueva misión"
 	nombre.placeholder_text = "Nombre de la misión"
 	nombre.max_length = 80
 	add_child(nombre)
@@ -62,8 +65,11 @@ func construir(mesa, panel_diario) -> void:
 	m.ui.etiqueta(self,"OBJETIVOS DE LA MISIÓN",12,m.ORO)
 	objetivos.fit_to_longest_item = false
 	objetivos.item_selected.connect(elegir_objetivo)
-	add_child(objetivos)
-	m.boton(self,"+ Nuevo objetivo",nuevo_objetivo)
+	var seleccion_objetivo = m.ui.columnas(self,2)
+	seleccion_objetivo.add_child(objetivos)
+	m.expandir(objetivos)
+	var objetivo_btn = m.boton(seleccion_objetivo,"Nuevo",nuevo_objetivo)
+	objetivo_btn.tooltip_text = "Nuevo objetivo"
 	texto_objetivo.placeholder_text = "Descripción del objetivo"
 	texto_objetivo.max_length = 160
 	add_child(texto_objetivo)

@@ -51,7 +51,7 @@ func construir(mesa) -> void:
 	for par in [["Todos los PJ","PC"],["Todos los PNJ","NPC"],["Todas las fichas","*"],["Limpiar selección",""]]:
 		m.expandir(m.boton(grupos,par[0],seleccionar.bind(par[1])))
 	m.ui.ayuda(self,"Arrastrá un marco o usá Ctrl + clic. Arrastrá una ficha seleccionada para mover el grupo.")
-	var fila = m.fila(self)
+	var fila = m.ui.columnas(self,3)
 	m.expandir(m.boton(fila,"Copiar",copiar))
 	pegar_btn = m.boton(fila,"Pegar",pegar)
 	m.expandir(pegar_btn)
@@ -66,15 +66,22 @@ func construir(mesa) -> void:
 	m.ui.etiqueta(self,"Destino del grupo",15,m.ORO)
 	destinos.fit_to_longest_item = false
 	add_child(destinos)
-	ir = m.boton(self,"Trasladar selección",directo)
 	m.ui.etiqueta(self,"Conexiones de ida y vuelta",15,m.ORO)
 	tipo.columns = 3
 	tipo.opciones(TIPOS)
 	add_child(tipo)
-	crear = m.boton(self,"Colocar conexión",preparar)
+	var viaje_botones = m.ui.columnas(self,3)
+	ir = m.boton(viaje_botones,"Trasladar",directo)
+	ir.tooltip_text = "Trasladar la selección al mapa elegido"
+	m.expandir(ir)
+	crear = m.boton(viaje_botones,"Conectar",preparar)
+	crear.tooltip_text = "Colocar una conexión entre mapas"
+	m.expandir(crear)
+	var volver = m.boton(viaje_botones,"Volver",m.cancelar)
+	volver.tooltip_text = "Volver a la mesa"
+	m.expandir(volver)
 	m.ui.ayuda(self,"Elegí el destino y marcá la salida en el mapa. En el otro mapa, usá Mover para ajustar la llegada.")
 	add_child(rutas)
-	m.boton(self,"Volver a la mesa",m.cancelar)
 
 func cerrar() -> void:
 	hide()
@@ -439,11 +446,12 @@ func refrescar_rutas() -> void:
 		n+=1
 		var p: Dictionary = r.paso
 		var nombre: String = m.catalogo.maps.get(r.destino,{}).get("name","Mapa ausente")
-		var b: Button = m.boton(rutas,"%d · %s → %s"%[n,p.tipo,nombre],viajar.bind(r.destino,p.b if r.lado=="a" else p.a))
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		m.ui.ayuda(rutas,"%d · %s → %s"%[n,p.tipo,nombre])
+		var fila = m.ui.columnas(rutas,2)
+		var b: Button = m.boton(fila,"Viajar",viajar.bind(r.destino,p.b if r.lado=="a" else p.a))
+		m.expandir(b)
 		b.disabled = not disponible(r.destino) or p.get("bloqueada",false)
-		if p.get("bloqueada",false): b.text += " · Bloqueada"
-		var fila = m.fila(rutas)
+		if p.get("bloqueada",false): b.tooltip_text = "Conexión bloqueada"
 		m.expandir(m.boton(fila,"Mover",reubicar.bind(r)))
 		m.expandir(m.boton(fila,"Desbloquear" if p.get("bloqueada",false) else "Bloquear",bloquear.bind(p)))
 		m.expandir(m.boton(fila,"Quitar",confirmar.bind(r)))

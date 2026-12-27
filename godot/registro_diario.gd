@@ -54,8 +54,11 @@ func construir(mesa, panel_diario) -> void:
 	m.ui.ayuda(self,"Los datos son privados hasta publicar en el visor.")
 	lista.fit_to_longest_item = false
 	lista.item_selected.connect(elegir)
-	add_child(lista)
-	m.boton(self,"+ Nuevo registro",nuevo)
+	var seleccion_registro = m.ui.columnas(self,2)
+	seleccion_registro.add_child(lista)
+	m.expandir(lista)
+	var nuevo_btn = m.boton(seleccion_registro,"Nuevo",nuevo)
+	nuevo_btn.tooltip_text = "Nuevo registro"
 	nombre.placeholder_text = "Nombre del PNJ, personaje o facción"
 	nombre.max_length = 80
 	add_child(nombre)
@@ -76,8 +79,13 @@ func construir(mesa, panel_diario) -> void:
 	var fila = m.fila(self)
 	m.boton(fila,"Guardar registro",guardar)
 	m.boton(fila,"Eliminar",pedir_eliminar)
-	m.boton(self,"Mostrar información pública en visor",publicar)
-	m.boton(self,"Retirar publicación",retirar)
+	var publicacion = m.ui.columnas(self,2)
+	var mostrar = m.boton(publicacion,"Mostrar",publicar)
+	mostrar.tooltip_text = "Mostrar información pública en visor"
+	m.expandir(mostrar)
+	var ocultar = m.boton(publicacion,"Retirar",retirar)
+	ocultar.tooltip_text = "Retirar publicación"
+	m.expandir(ocultar)
 	m.ui.etiqueta(self,"RELACIONES HACIA ESTE REGISTRO",12,m.ORO)
 	entrantes.fit_to_longest_item = false
 	entrantes.item_selected.connect(ir_origen)
@@ -85,8 +93,11 @@ func construir(mesa, panel_diario) -> void:
 	m.ui.etiqueta(self,"RELACIONES DESDE ESTE REGISTRO",12,m.ORO)
 	relaciones.fit_to_longest_item = false
 	relaciones.item_selected.connect(elegir_relacion)
-	add_child(relaciones)
-	m.boton(self,"+ Nueva relación",nueva_relacion)
+	var seleccion_relacion = m.ui.columnas(self,2)
+	seleccion_relacion.add_child(relaciones)
+	m.expandir(relaciones)
+	var relacion_btn = m.boton(seleccion_relacion,"Nueva",nueva_relacion)
+	relacion_btn.tooltip_text = "Nueva relación"
 	destino.fit_to_longest_item = false
 	add_child(destino)
 	m.ui.etiqueta(self,"RELACIÓN PÚBLICA",12,m.ORO)

@@ -11,9 +11,12 @@ func construir(mesa,panel: Control) -> void:
 	m.ui.etiqueta(panel,"HISTORIAL DE LA PARTIDA SELECCIONADA",12,m.ORO)
 	m.ui.ayuda(panel,"Hasta 20 versiones locales, de la más reciente a la más antigua. Abrir crea una copia nueva.")
 	lista.fit_to_longest_item = false
-	panel.add_child(lista)
+	var fila = m.ui.columnas(panel,2)
+	fila.add_child(lista)
+	m.expandir(lista)
 	lista.item_selected.connect(func(_i): actualizar_boton())
-	restaurar = m.boton(panel,"Abrir versión anterior",solicitar)
+	restaurar = m.boton(fila,"Abrir",solicitar)
+	restaurar.tooltip_text = "Abrir versión anterior"
 	estado = m.ui.ayuda(panel,"")
 	m.slots.item_selected.connect(func(_i): refrescar())
 

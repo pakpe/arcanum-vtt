@@ -150,6 +150,37 @@ La importación ya usaba el mayor de los dos valores de PG para evitar que los a
 
 - [x] **Cierre de etapa mediante prueba aislada.** Recuperar una copia automática, trasladar al grupo, desplegar un encuentro con un evento y equipo avanzado, registrar la sesión y trasladarla por ZIP. Comprobar la vista lógica del jugador y comparar el renderizado público antes y después de editar un secreto. La recuperación también se verificó en dos procesos separados; las pruebas físicas siguen aplazadas.
 
+## 6 · Visor móvil y aplicación web instalable
+
+**Orden de desarrollo.** Resolver primero el acceso seguro desde la LAN y la instalación (6.1); continuar con el visor y el audio (6.2), y después incorporar las funciones de jugador (6.3). Cerrar la etapa con pruebas en celulares físicos (6.4). Reutilizar el visor público y los permisos de la mesa en red existentes.
+
+### 6.1 · Acceso e instalación como PWA
+
+- [ ] Servir la aplicación web desde la computadora del máster para los celulares de la misma red local. Mostrar un enlace y un código QR de invitación individual, con revocación y renovación desde la mesa.
+- [ ] Resolver el acceso mediante HTTPS de confianza en celulares, sin pedir que se ignoren advertencias de seguridad. Documentar la configuración y las limitaciones de la solución elegida; comprobar que la conexión y la instalación funcionen tanto en Android como en iPhone.
+- [ ] Añadir manifiesto, iconos y recursos necesarios para instalar Arcanum en la pantalla de inicio. Abrir la aplicación instalada con presentación independiente a pantalla completa, respetando las áreas seguras y las limitaciones del sistema y navegador.
+- [ ] Preparar el inicio de la aplicación instalada sin conexión y mostrar cómo volver a conectarse. Mantener disponible la interfaz básica sin almacenar secretos de la campaña ni contenido privado en la caché compartida.
+
+### 6.2 · Visor de mesa en el celular
+
+- [ ] Mostrar el mapa público, la niebla y la visibilidad, las pistas, las ilustraciones y la pausa, sin exponer notas ni contenido privado del máster.
+- [ ] Adaptar la interfaz a pantallas pequeñas, orientación vertical y horizontal, áreas seguras y controles táctiles de zoom y desplazamiento.
+- [ ] Reproducir la mezcla pública de música, ambiente y efectos, con volumen y silencio locales. Solicitar la interacción necesaria para activar el audio y recuperar la reproducción al volver a la aplicación cuando el sistema lo permita.
+- [ ] Informar el estado de conexión y permitir la reconexión tras una interrupción, suspensión o cambio de red, recuperando la vista y el audio vigentes.
+
+### 6.3 · Funciones de jugador
+
+- [ ] Autenticar a cada participante con su invitación y aplicar el rol y los permisos definidos por el máster. Los observadores conservan acceso de lectura salvo los permisos expresamente concedidos.
+- [ ] Incorporar el chat público y privado con el máster, con indicador de mensajes pendientes y las mismas restricciones de escritura y privacidad que la mesa en red.
+- [ ] Permitir consultar el nombre y los PG de las fichas propias autorizadas y solicitar su movimiento mediante controles táctiles. El anfitrión valida cada movimiento y conserva la autoridad sobre la partida.
+- [ ] Reflejar los cambios de permisos y la revocación durante la sesión, impedir órdenes anteriores o duplicadas y limpiar los datos de sesión al desconectarse.
+
+### 6.4 · Cierre y validación
+
+- [ ] Probar la instalación desde el navegador y la apertura desde la pantalla de inicio en Android e iPhone físicos. Verificar presentación, orientación, áreas seguras, actualización y reapertura sin conexión.
+- [ ] Jugar una sesión con varios celulares y un cliente existente: comprobar imagen, audio, chat privado, fichas, movimiento autorizado, observadores y cambios de permisos. Verificar corte y reconexión, suspensión y retorno a primer plano.
+- [ ] Comparar lo recibido en los celulares antes y después de editar secretos del máster; comprobar que una invitación revocada no permite volver a entrar. Registrar las limitaciones de cada plataforma y navegador.
+
 ## Verificación para cada entrega
 
 - [x] Abrir las cuatro fichas en la prueba gráfica, verificar los avisos y conservar las notas tras editar los atributos. Arrancar el ejecutable con una copia de la biblioteca y comprobar que las 18 plantillas y las dos partidas permanecen idénticas byte por byte.

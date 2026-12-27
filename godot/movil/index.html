@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101523">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./movil.css">
+<title>Arcanum · Mesa móvil</title>
+<main>
+  <header><strong>Arcanum</strong><span id="estado" role="status">Sin conexión</span></header>
+  <section id="conexion">
+    <p>Conectate a la mesa del máster desde la misma red de casa.</p>
+    <label>Dirección de la mesa <input id="direccion" type="url" placeholder="wss://…" autocomplete="url"></label>
+    <label>Invitación privada <input id="clave" type="password" autocomplete="off"></label>
+    <button id="conectar">Conectar y activar audio</button>
+  </section>
+  <section id="mesa" hidden>
+    <div id="vista"><img id="imagen" alt="Vista pública de la mesa"><p id="pausa" hidden>La proyección está en pausa</p></div>
+    <p id="publicacion"></p>
+    <label>Volumen <input id="volumen" type="range" min="0" max="100" value="80"></label>
+    <div id="movimiento"><select id="fichas" aria-label="Ficha propia"></select><div id="flechas"><button data-paso="0">←</button><button data-paso="1">↑</button><button data-paso="2">↓</button><button data-paso="3">→</button></div></div>
+    <details><summary>Chat</summary><div id="mensajes" aria-live="polite"></div><form id="chat"><input id="texto" maxlength="400" aria-label="Mensaje" autocomplete="off"><select id="destino" aria-label="Destinatario"><option value="">Mesa</option><option value="master">Máster</option></select><button>Enviar</button></form></details>
+    <button id="salir">Desconectar</button>
+  </section>
+</main>
+<script src="./movil.js" defer></script>
+</html>

@@ -33,7 +33,7 @@ func construir(mesa) -> void:
 	tiendas.opciones(["Alquimista","Orfebre"])
 	tiendas.item_selected.connect(cambiar)
 	add_child(tiendas)
-	ofertas.columns = 4
+	ofertas.columns = 3
 	add_child(ofertas)
 	var fila = m.fila(self)
 	foto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -51,13 +51,23 @@ func construir(mesa) -> void:
 	vender = m.boton(fila,"Vender",operar.bind(true))
 	m.expandir(comprar)
 	m.expandir(vender)
-	romper = m.boton(self,"Romper maldición · 50 oro",purificar)
+	var servicios = m.ui.columnas(self,2)
+	romper = m.boton(servicios,"Purificar",purificar)
+	romper.tooltip_text = "Romper maldición · 50 oro"
+	m.expandir(romper)
+	var botin = m.boton(servicios,"Botín",sortear)
+	botin.tooltip_text = "Botín aleatorio a la reserva"
+	m.expandir(botin)
 	add_child(HSeparator.new())
-	m.boton(self,"Botín aleatorio → Reserva",sortear)
 	aviso = m.ui.ayuda(self,"")
 	aviso.modulate = m.VERDE
-	deshacer = m.boton(self,"Deshacer operación",revertir)
-	m.boton(self,"Volver a la mesa",m.cancelar)
+	var navegacion = m.ui.columnas(self,2)
+	deshacer = m.boton(navegacion,"Deshacer",revertir)
+	deshacer.tooltip_text = "Deshacer operación"
+	m.expandir(deshacer)
+	var volver = m.boton(navegacion,"Volver",m.cancelar)
+	volver.tooltip_text = "Volver a la mesa"
+	m.expandir(volver)
 
 func abrir() -> void:
 	m.cancelar()

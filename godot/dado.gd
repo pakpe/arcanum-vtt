@@ -1,6 +1,8 @@
 extends Control
 
-const DURACION := 1.42
+const DURACION := 3.4
+const SUPERFICIE := Vector2(1280,720)
+const PASOS := 120
 const ORO := Color("ffda91")
 var caras: Array[Dictionary] = []
 var resultado := 0
@@ -23,6 +25,7 @@ var publico: Control
 var m
 var boton: Button
 var azar := RandomNumberGenerator.new()
+var radio_simulado := 0.0
 
 
 # Icosaedro regular. Cada cara tiene una base local para proyectar también su número.
@@ -108,8 +111,7 @@ func lanzar(tipos: Array = [20],modificador := 0) -> void:
 		resultado += valor
 		var eje := Vector3(azar.randf_range(-.8,.8),1,azar.randf_range(-.45,.45)).normalized()
 		tirada.append({"tipo":n,"valor":valor,"texto":texto,"indice":indice,"unidad":unidad,
-			"destino":formas[n][indice].base.transposed(),"eje":eje,"vueltas":azar.randf_range(1.45,2.1),
-			"demora":azar.randf_range(0,.18) if tipos.size()>1 else 0.0})
+			"destino":formas[n][indice].base.transposed(),"eje":eje,"vueltas":azar.randf_range(2.5,4.0)})
 	if percentil:
 		resultado = modificador+sumar_percentil(tirada[tipos.find(100)].valor,tirada[tipos.find(10)].valor)
 	detalle = expresion+"  ·  "
@@ -118,7 +120,8 @@ func lanzar(tipos: Array = [20],modificador := 0) -> void:
 	elif tipos.size()>1 or modificador:
 		detalle += " + ".join(valores)+(" %+d"%modificador if modificador else "")+" = "
 	detalle += str(resultado)
-	duracion = DURACION+(.18 if tipos.size()>1 else 0)
+	duracion = DURACION
+	preparar_recorridos()
 	permanencia = 7.0 if tipos.size()>1 else 5.0
 	tiempo = duracion if m.ui.reducido.button_pressed else 0.0
 	sonido.stop()
@@ -153,18 +156,69 @@ func _draw() -> void:
 func plano(p: Vector3) -> Vector2:
 	return Vector2(p.x,-p.y)
 
+# La trayectoria se calcula una vez, con pasos fijos. Mesa, visor y red leen
+# las mismas muestras aunque dibujen a diferente velocidad o resolución.
+func preparar_recorridos() -> void:
+	var cantidad := tirada.size()
+	var columnas := mini(cantidad,ceili(sqrt(cantidad*SUPERFICIE.aspect())))
+	var filas := ceili(float(cantidad)/columnas)
+	radio_simulado = minf(102,minf(SUPERFICIE.x/(columnas*2.55),SUPERFICIE.y/(filas*2.9+1.5)))
+	var minimo := Vector2.ONE*(radio_simulado+8)
+	var maximo := SUPERFICIE-Vector2(radio_simulado+8,radio_simulado+65)
+	var posiciones: Array[Vector2] = []
+	var velocidades: Array[Vector2] = []
+	for i in cantidad:
+		var fila := floori(float(i)/columnas)
+		var p := minimo+Vector2((i%columnas)*radio_simulado*2.04,fila*radio_simulado*2.04)
+		posiciones.append(p.min(maximo))
+		velocidades.append(Vector2(azar.randf_range(1100,1500),azar.randf_range(-650,650)))
+		tirada[i]["recorrido"] = PackedVector2Array([posiciones[i]])
+	var dt := 1.0/PASOS
+	for paso in roundi(duracion*PASOS):
+		var transcurrido := paso*dt
+		var freno := 0.48 if transcurrido<duracion-0.6 else 7.0
+		for i in cantidad:
+			velocidades[i] *= exp(-freno*dt)
+			posiciones[i] += velocidades[i]*dt
+			for eje in 2:
+				if posiciones[i][eje]<minimo[eje]:
+					posiciones[i][eje] = minimo[eje]
+					velocidades[i][eje] = absf(velocidades[i][eje])*.82
+				elif posiciones[i][eje]>maximo[eje]:
+					posiciones[i][eje] = maximo[eje]
+					velocidades[i][eje] = -absf(velocidades[i][eje])*.82
+		for i in cantidad:
+			for j in range(i+1,cantidad):
+				var diferencia := posiciones[j]-posiciones[i]
+				var distancia := diferencia.length()
+				if distancia>=radio_simulado*2: continue
+				var normal := diferencia/distancia if distancia>.001 else Vector2.RIGHT
+				var separacion := normal*(radio_simulado*2-distancia)*.5
+				posiciones[i] = (posiciones[i]-separacion).clamp(minimo,maximo)
+				posiciones[j] = (posiciones[j]+separacion).clamp(minimo,maximo)
+				var acercamiento := (velocidades[j]-velocidades[i]).dot(normal)
+				if acercamiento<0:
+					var impulso := normal*acercamiento*.88
+					velocidades[i] += impulso
+					velocidades[j] -= impulso
+		for i in cantidad:
+			tirada[i].recorrido.append(posiciones[i])
+
+func posicion_dado(d: Dictionary) -> Vector2:
+	var camino: PackedVector2Array = d.recorrido
+	var muestra := clampf(tiempo*PASOS,0,camino.size()-1)
+	var primero := floori(muestra)
+	return camino[primero].lerp(camino[mini(primero+1,camino.size()-1)],muestra-primero)
+
 func pintar(l: Control) -> void:
 	if tirada.is_empty() or tiempo>=duracion+permanencia or l.size.x<20 or l.size.y<20: return
 	var cantidad := tirada.size()
-	var columnas := mini(cantidad,ceili(sqrt(cantidad*clampf(l.size.aspect(),1,2))))
-	var filas := ceili(float(cantidad)/columnas)
-	var radio := minf(102,minf(l.size.x/(columnas*2.55),l.size.y/(filas*2.9+1.5)))
+	var escala := minf(l.size.x/SUPERFICIE.x,l.size.y/SUPERFICIE.y)
+	var radio := radio_simulado*escala
 	var alfa := smoothstep(0.0,.4,duracion+permanencia-tiempo)
-	var centro := l.size*.5-Vector2(0,radio*.28)
+	var margen := (l.size-SUPERFICIE*escala)*.5
 	for i in cantidad:
-		var fila := floori(float(i)/columnas)
-		var ancho := mini(columnas,cantidad-fila*columnas)
-		var pos := centro+Vector2((i%columnas-(ancho-1)*.5)*2.38,(fila-(filas-1)*.5)*2.58)*radio
+		var pos := margen+posicion_dado(tirada[i])*escala
 		pintar_dado(l,tirada[i],pos,radio,alfa)
 	if not girando:
 		var titulo := expresion+"   ·   "+str(resultado)
@@ -172,13 +226,13 @@ func pintar(l: Control) -> void:
 		var px := 21
 		while px>12 and font.get_string_size(titulo,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>l.size.x-30: px -= 1
 		var ancho := minf(l.size.x-8,font.get_string_size(titulo,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x+36)
-		var y := minf(l.size.y-14,centro.y+((filas-1)*1.29+1)*radio+36)
+		var y := minf(l.size.y-14,margen.y+SUPERFICIE.y*escala-14)
 		var esquina := Vector2((l.size.x-ancho)*.5,y)
 		l.draw_rect(Rect2(esquina-Vector2(0,26),Vector2(ancho,38)),Color(Color("0e1422"),.96*alfa))
 		l.draw_string(font,esquina,titulo,HORIZONTAL_ALIGNMENT_CENTER,ancho,px,Color(ORO,alfa))
 
 func pintar_dado(l: Control,d: Dictionary,fin: Vector2,radio: float,alfa: float) -> void:
-	var t := clampf((tiempo-d.demora)/DURACION,0,1)
+	var t := clampf(tiempo/duracion,0,1)
 	var resto := 1-t
 	var giro: Basis = Basis(d.eje,TAU*d.vueltas*resto*resto)*Basis(Vector3.BACK,2.3*resto*resto)*d.destino
 	# Tres arcos parabólicos con pérdida de altura e impulso en cada impacto.
@@ -187,8 +241,7 @@ func pintar_dado(l: Control,d: Dictionary,fin: Vector2,radio: float,alfa: float)
 	var inicio := 0.0 if t<.52 else .52 if t<.83 else .83
 	var final := .52 if t<.52 else .83 if t<.83 else 1.0
 	var altura := (t-inicio)*(final-t)*10.0
-	var recorrido := minf(1.4*radio,maxf(0,fin.x-radio))
-	var suelo := fin+Vector2(-recorrido,.42*radio)*resto*resto
+	var suelo := fin
 	var centro := suelo-Vector2(0,minf(radio*altura,maxf(0,suelo.y-radio)))
 	l.draw_set_transform(suelo+Vector2(0,radio*.8),0,Vector2(1,.25))
 	l.draw_circle(Vector2.ZERO,radio*(.9-altura*.2),Color(0,0,0,.55*alfa*(1-altura)))

@@ -36,7 +36,7 @@ func probar() -> void:
 		pico = maxf(pico,muestra.abs().length())
 	assert(pico>.001)
 	print("Rodadura · pico ",pico)
-	await create_timer(1.3).timeout
+	await create_timer(d.duracion-0.45).timeout
 	assert(not d.girando and not d.boton.disabled and m.aviso.text.ends_with(str(valor)))
 	if DisplayServer.get_name()!="headless":
 		await RenderingServer.frame_post_draw
@@ -53,7 +53,7 @@ func probar() -> void:
 	assert(not d.is_processing())
 	d.lanzar([6,8])
 	assert(d.sonido.playing and d.sonido.stream==d.GRUPO and d.permanencia==7.0)
-	d._process(1.7)
+	d._process(d.duracion+0.1)
 	m.ui.reducido.button_pressed = true
 	d.lanzar()
 	assert(not d.girando and not d.sonido.playing)

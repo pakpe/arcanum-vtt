@@ -29,8 +29,10 @@ func construir(m) -> void:
 	add_theme_constant_override("separation",2)
 	bloque.add_theme_constant_override("separation",3)
 	size_flags_vertical = SIZE_EXPAND_FILL
-	m.boton(self,"Encuentros y refuerzos",m.encuentros.abrir)
-	var fila = m.fila(self)
+	var fila = m.ui.columnas(self,2)
+	var encuentros = m.boton(fila,"Encuentros",m.encuentros.abrir)
+	encuentros.tooltip_text = "Encuentros y refuerzos"
+	m.expandir(encuentros)
 	inicio = m.boton(fila,"Tirar iniciativa",iniciar)
 	m.expandir(inicio)
 	incluir = m.boton(fila,"Sumar",participar)
@@ -81,11 +83,12 @@ func construir(m) -> void:
 	fila.add_child(rotulo)
 	revertir = m.boton(fila,"Deshacer acción",deshacer)
 	m.expandir(revertir)
+	var volver = m.boton(fila,"Volver",m.cancelar)
+	volver.tooltip_text = "Volver a la mesa"
 	registro.size_flags_vertical = SIZE_EXPAND_FILL
 	registro.custom_minimum_size.y = 78
 	registro.add_theme_font_size_override("normal_font_size",14)
 	add_child(registro)
-	m.boton(self,"Volver a la mesa",m.cancelar)
 
 func abrir() -> void:
 	if visible:

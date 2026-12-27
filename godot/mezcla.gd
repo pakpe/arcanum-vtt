@@ -5,7 +5,7 @@ const NOMBRES := {"musica":"Música","ambiente":"Ambiente","efectos":"Efectos"}
 const INCLUIDOS := {
 	"musica":{"senderos":"Senderos de Aureon","taberna":"Taberna","batalla":"Batalla","cripta":"Cripta"},
 	"ambiente":{"lluvia":"Lluvia suave","noche":"Bosque nocturno","hogar":"Chimenea","mar":"Puerto","cueva":"Caverna"},
-	"efectos":{"campana":"Campana","trueno":"Trueno","espada":"Espada","flecha":"Flecha","puerta":"Puerta","hechizo":"Hechizo"}
+	"efectos":{"campana":"Campana","trueno":"Trueno","espada":"Espada","flecha":"Flecha","puerta":"Puerta","hechizo":"Hechizo","tirada_dado":"Tirada de dado","tirada_grupo":"Dados en grupo"}
 }
 var m
 var canales := {}
@@ -39,9 +39,17 @@ func construir(mesa) -> void:
 	add_theme_constant_override("separation",6)
 	escena = m.ui.etiqueta(self,"",16,m.ORO)
 	escena.clip_text = true
+	m.ui.ayuda(self,"Pulsá cada sonido para reproducirlo o detenerlo. Podés combinar varios, incluso del mismo grupo.")
 	var fila = m.fila(self)
-	m.expandir(m.boton(fila,"Biblioteca de audio",biblioteca))
-	m.boton(fila,"Detener todo",detener_todo)
+	var biblioteca_btn = m.boton(fila,"Biblioteca",biblioteca)
+	biblioteca_btn.tooltip_text = "Biblioteca de audio"
+	m.expandir(biblioteca_btn)
+	var detener_btn = m.boton(fila,"Detener",detener_todo)
+	detener_btn.tooltip_text = "Detener todo"
+	m.expandir(detener_btn)
+	var volver = m.boton(fila,"Volver",m.cancelar)
+	volver.tooltip_text = "Volver a la mesa"
+	m.expandir(volver)
 	for k in NOMBRES:
 		var canal := Canal.new()
 		canales[k] = canal
@@ -49,7 +57,6 @@ func construir(mesa) -> void:
 		canal.construir(self,k,NOMBRES[k])
 		add_child(HSeparator.new())
 	m.magia.fx.sonido.bus = canales.efectos.bus
-	m.boton(self,"Volver a la mesa",m.cancelar)
 	m.biblioteca.visibility_changed.connect(actualizar_biblioteca)
 
 func biblioteca() -> void:
@@ -62,7 +69,8 @@ func actualizar_biblioteca() -> void:
 	m.biblioteca.sonido.stop()
 	listar()
 	for c in canales.values():
-		if c.activo!=null and not c.disponible(c.uid): c.detener(true)
+		for id in c.pistas.keys():
+			if not c.disponible(id) or c.fuentes_archivadas(id): c.quitar_pista(id)
 		c.actualizar_lista()
 
 func listar() -> void:

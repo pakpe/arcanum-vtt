@@ -63,8 +63,11 @@ func construir(mesa) -> void:
 		opcion.item_selected.connect(defender.bind(nombre))
 	base.add_child(concentracion)
 	concentracion.modulate = m.ORO
-	cortar = m.boton(base,"Cortar concentración",interrumpir)
-	descanso = m.boton(base,"Descanso largo",descansar)
+	var acciones = m.ui.columnas(base,2)
+	cortar = m.boton(acciones,"Cortar concentración",interrumpir)
+	descanso = m.boton(acciones,"Descanso largo",descansar)
+	m.expandir(cortar)
+	m.expandir(descanso)
 	descanso.tooltip_text = "Fuera del combate. También termina la concentración."
 
 

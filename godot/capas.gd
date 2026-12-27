@@ -68,7 +68,11 @@ func construir(mesa) -> void:
 	add_child(tipo)
 	var fila = m.fila(self)
 	tipo.select(-1)
-	m.expandir(m.boton(fila,"+ Nota privada",iniciar.bind(5)))
+	var nota = m.boton(fila,"+ Nota privada",iniciar.bind(5))
+	m.expandir(nota)
+	var volver = m.boton(fila,"Volver",m.cancelar)
+	volver.tooltip_text = "Volver a la mesa"
+	m.expandir(volver)
 	ayuda = m.ui.ayuda(self,"")
 	lista.fit_to_longest_item = false
 	lista.item_selected.connect(func(i): elegir(objetos()[i]))
@@ -106,10 +110,10 @@ func construir(mesa) -> void:
 	var orden = m.fila(ajustes)
 	m.expandir(m.boton(orden,"Al frente",ordenar.bind(true)))
 	m.expandir(m.boton(orden,"Al fondo",ordenar.bind(false)))
-	m.boton(ajustes,"Aplicar efectos",efecto)
-	m.boton(ajustes,"Retirar",retirar)
+	var acciones = m.ui.columnas(ajustes,2)
+	m.expandir(m.boton(acciones,"Aplicar efectos",efecto))
+	m.expandir(m.boton(acciones,"Retirar",retirar))
 	m.edicion.construir(self)
-	m.boton(self,"Volver a la mesa",m.cancelar)
 
 func objetos() -> Array:
 	return m.escena.get("entorno",[])

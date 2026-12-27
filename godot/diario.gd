@@ -64,15 +64,26 @@ func construir(mesa) -> void:
 		campo.tooltip_text = par[2]
 		campo.custom_minimum_size.x = 76 if campo != anio else 92
 		fila.add_child(campo)
-	m.boton(self,"Fijar fecha",fijar_fecha)
-	m.boton(self,"Avanzar un día",avanzar)
+	var fecha_botones = m.ui.columnas(self,3)
+	var fijar = m.boton(fecha_botones,"Fijar",fijar_fecha)
+	fijar.tooltip_text = "Fijar fecha"
+	m.expandir(fijar)
+	var avanzar_btn = m.boton(fecha_botones,"+1 día",avanzar)
+	avanzar_btn.tooltip_text = "Avanzar un día"
+	m.expandir(avanzar_btn)
+	var cerrar_btn = m.boton(fecha_botones,"Cerrar",m.cancelar)
+	cerrar_btn.tooltip_text = "Cerrar diario"
+	m.expandir(cerrar_btn)
 	ultimo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(ultimo)
 	add_child(HSeparator.new())
 	m.ui.etiqueta(self,"SESIONES",12,m.ORO)
-	add_child(lista)
+	var seleccion_sesion = m.ui.columnas(self,2)
+	seleccion_sesion.add_child(lista)
+	m.expandir(lista)
 	lista.item_selected.connect(elegir)
-	m.boton(self,"+ Nueva sesión",nueva)
+	var nueva_btn = m.boton(seleccion_sesion,"Nueva",nueva)
+	nueva_btn.tooltip_text = "Nueva sesión"
 	titulo.max_length = 80
 	titulo.placeholder_text = "Título de la sesión"
 	add_child(titulo)
@@ -89,7 +100,6 @@ func construir(mesa) -> void:
 	misiones.construir(m,self)
 	add_child(registro)
 	registro.construir(m,self)
-	m.boton(self,"Cerrar panel",m.cancelar)
 
 func abrir() -> void:
 	m.cancelar()

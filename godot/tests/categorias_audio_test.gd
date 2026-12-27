@@ -22,7 +22,7 @@ func probar() -> void:
 			assert(c.activo!=null and c.activo.playing and c.uid==id and c.activo.stream.get_length()>0)
 			assert(c.botones[id].button_pressed)
 			print(clave," · ",id," · ",c.activo.stream.get_length())
-	assert(vistos.size()==15)
+	assert(vistos.size()==17)
 	if DisplayServer.get_name()!="headless":
 		for i in 6: await process_frame
 		await RenderingServer.frame_post_draw

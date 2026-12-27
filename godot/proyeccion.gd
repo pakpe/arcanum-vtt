@@ -376,8 +376,13 @@ func construir(mesa,p: Control) -> void:
 	p.visibility_changed.connect(monitores)
 	monitor.item_selected.connect(func(_i): actualizar())
 	monitores()
-	m.boton(p,"Pantalla completa en monitor",proyectar)
-	m.boton(p,"Chromecast · abrir en Chrome",chromecast).tooltip_text = "Imagen y audio estéreo de la mesa · sin capturar el escritorio"
+	var salida = m.ui.columnas(p,2)
+	var monitor_btn = m.boton(salida,"Monitor",proyectar)
+	monitor_btn.tooltip_text = "Pantalla completa en monitor"
+	m.expandir(monitor_btn)
+	var cast_btn = m.boton(salida,"Chromecast",chromecast)
+	cast_btn.tooltip_text = "Abrir en Chrome · imagen y audio estéreo de la mesa"
+	m.expandir(cast_btn)
 	controles_perfil(p)
 	m.ui.etiqueta(p,"CÁMARA DE JUGADORES",12,m.ORO)
 	control_seguimiento(p)

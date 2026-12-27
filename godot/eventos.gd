@@ -49,7 +49,10 @@ func construir(mesa) -> void:
 	disparador.plegable(self,"Cuando suceda")
 	disparador.item_selected.connect(func(_i): opciones())
 	add_child(origen)
-	var definir = m.boton(self,"Definir zona en el mapa",func(): dibujando=true; area.clear(); m.aviso.text="Marcá dos esquinas de la zona")
+	var zona = m.ui.columnas(self,2)
+	m.ui.etiqueta(zona,"Zona del mapa",14,m.ORO)
+	var definir = m.boton(zona,"Definir",func(): dibujando=true; area.clear(); m.aviso.text="Marcá dos esquinas de la zona")
+	m.expandir(definir)
 	definir.tooltip_text = "Usada al entrar en una zona o revelar una zona"
 	numero.min_value = 1
 	numero.max_value = 9999
@@ -65,10 +68,15 @@ func construir(mesa) -> void:
 	add_child(destino)
 	repetir.text = "Repetir cuando vuelva a ocurrir"
 	add_child(repetir)
-	m.boton(self,"Guardar evento",guardar)
+	var acciones = m.ui.columnas(self,2)
+	var guardar_btn = m.boton(acciones,"Guardar",guardar)
+	guardar_btn.tooltip_text = "Guardar evento"
+	m.expandir(guardar_btn)
+	var volver_btn = m.boton(acciones,"Volver",m.cancelar)
+	volver_btn.tooltip_text = "Volver a la mesa"
+	m.expandir(volver_btn)
 	add_child(HSeparator.new())
 	add_child(lista)
-	m.boton(self,"Volver a la mesa",m.cancelar)
 
 func abrir() -> void:
 	m.cancelar()
@@ -154,14 +162,14 @@ func refrescar() -> void:
 		lista.remove_child(c)
 		c.queue_free()
 	for v in m.escena.get("eventos",[]):
-		var fila = m.fila(lista)
-		var b: Button = m.boton(fila,v.nombre,func(): ejecutar(v,m.elegido))
+		var acciones = m.ui.columnas(lista,2)
+		var b: Button = m.boton(acciones,v.nombre,func(): ejecutar(v,m.elegido))
 		m.expandir(b)
 		b.clip_text = true
 		b.tooltip_text = v.disparador+" → "+v.accion+(" · ejecutado" if v.ejecutado else "")
-		m.boton(fila,"Editar",editar.bind(v))
-		m.boton(fila,"Reanudar" if v.suspendido else "Pausar",pausar.bind(v))
-		m.boton(fila,"×",quitar.bind(v))
+		m.expandir(m.boton(acciones,"Editar",editar.bind(v)))
+		m.expandir(m.boton(acciones,"Reanudar" if v.suspendido else "Pausar",pausar.bind(v)))
+		m.expandir(m.boton(acciones,"×",quitar.bind(v)))
 
 func pausar(v: Dictionary) -> void:
 	v.suspendido = not v.suspendido

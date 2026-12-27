@@ -7,17 +7,28 @@ var titulo := ""
 
 func plegable(padre: Control,nombre: String) -> void:
 	titulo = nombre
+	var fila := HBoxContainer.new()
+	fila.add_theme_constant_override("separation",6)
+	padre.add_child(fila)
+	var etiqueta := Label.new()
+	etiqueta.text = nombre
+	etiqueta.custom_minimum_size.x = 72
+	fila.add_child(etiqueta)
 	resumen = Button.new()
 	resumen.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	resumen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	resumen.clip_text = true
 	resumen.pressed.connect(func(): visible = not visible; actualizar_resumen())
-	padre.add_child(resumen)
+	fila.add_child(resumen)
+	resumen.visibility_changed.connect(func(): fila.visible = resumen.visible)
 	padre.add_child(self)
 	hide()
 	actualizar_resumen()
 
 func actualizar_resumen() -> void:
 	if resumen:
-		resumen.text = titulo+" · "+get_item_text(selected)+(" ▾" if visible else " ▸")
+		resumen.text = get_item_text(selected)+(" ▾" if visible else " ▸")
+		resumen.tooltip_text = titulo+" · "+get_item_text(selected)
 
 func get_item_text(i: int) -> String:
 	return (get_child(i) as Button).text if i>=0 else ""
@@ -44,6 +55,9 @@ func set_item_text(i: int,texto: String) -> void:
 	var b := get_child(i) as Button
 	b.text = texto
 	b.tooltip_text = texto
+	if is_inside_tree():
+		var mesa = get_tree().current_scene
+		if mesa!=null and "ui" in mesa: mesa.ui.decorar_boton(b)
 	if selected==i: actualizar_resumen()
 
 func set_item_disabled(i: int,valor: bool) -> void:

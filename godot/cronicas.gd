@@ -64,6 +64,8 @@ func construir(mesa) -> void:
 	fila = m.fila(self)
 	m.expandir(m.ui.etiqueta(fila,"PISTAS E ILUSTRACIONES",12,m.ORO))
 	nueva = m.boton(fila,"+ Nueva",agregar)
+	var cerrar_btn = m.boton(fila,"Cerrar",m.cancelar)
+	cerrar_btn.tooltip_text = "Cerrar crónicas"
 	lista.plegable(self,"Pista")
 	lista.resumen.clip_text = true
 	lista.item_selected.connect(elegir)
@@ -97,7 +99,6 @@ func construir(mesa) -> void:
 	m.boton(fila,"Eliminar",func(): m.preguntar("Eliminar esta pista de la escena",eliminar,true))
 	volver = m.boton(self,"Volver al mapa",m.biblioteca.limpiar_arte)
 	estado = m.ui.ayuda(self,"")
-	m.boton(self,"Cerrar panel",m.cancelar)
 	m.biblioteca.visibility_changed.connect(actualizar_imagenes)
 
 func actualizar_imagenes() -> void:

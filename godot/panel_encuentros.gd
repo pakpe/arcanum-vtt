@@ -40,9 +40,16 @@ func construir(mesa) -> void:
 	add_child(partida)
 	add_child(editor)
 	editor.add_theme_constant_override("separation",6)
-	biblioteca = m.boton(editor,"Biblioteca",alternar.bind(lista))
+	var secciones = m.ui.columnas(editor,2)
+	biblioteca = m.boton(secciones,"Biblioteca",alternar.bind(lista))
+	m.expandir(biblioteca)
+	botin = m.boton(secciones,"Recompensas",alternar.bind(premios))
+	botin.clip_text = true
+	botin.tooltip_text = "Recompensas del encuentro"
+	m.expandir(botin)
 	editor.add_child(lista)
 	lista.hide()
+	editor.add_child(premios)
 	nombre.placeholder_text = "Nombre del encuentro"
 	nombre.max_length = 60
 	nombre.text_changed.connect(func(t): borrador.nombre = t.strip_edges())
@@ -59,11 +66,15 @@ func construir(mesa) -> void:
 	secreto.text = "Oculto"
 	secreto.tooltip_text = "Solo lo verá el máster. Entrará en la iniciativa cuando pulses Revelar."
 	fila.add_child(secreto)
-	plantilla = m.boton(editor,"Colocar PNJ en el mapa",colocar)
+	var acciones_editor = m.ui.columnas(editor,2)
+	plantilla = m.boton(acciones_editor,"Colocar PNJ",colocar)
+	plantilla.tooltip_text = "Colocar PNJ en el mapa"
+	m.expandir(plantilla)
+	var desplegar_btn = m.boton(acciones_editor,"Desplegar",desplegar)
+	desplegar_btn.tooltip_text = "Desplegar encuentro"
+	m.expandir(desplegar_btn)
 	m.ui.ayuda(editor,"Pulsá el mapa para añadir PNJ. Elegí un nombre para moverlo o cambiar su ronda.")
 	editor.add_child(filas)
-	botin = m.boton(editor,"Recompensas",alternar.bind(premios))
-	editor.add_child(premios)
 	oro.prefix = "Oro"
 	oro.max_value = 999999
 	oro.value_changed.connect(func(n): borrador.oro = int(n))
@@ -74,9 +85,13 @@ func construir(mesa) -> void:
 	grabar = m.boton(fila,"Guardar plantilla",guardar)
 	m.expandir(grabar)
 	eliminar = m.boton(fila,"Eliminar",borrar)
-	m.boton(editor,"Desplegar encuentro",desplegar)
-	m.boton(self,"Volver al combate",m.panel_combate.abrir)
-	m.boton(self,"Volver a la mesa",m.cancelar)
+	var navegacion = m.ui.columnas(self,2)
+	var combate = m.boton(navegacion,"Combate",m.panel_combate.abrir)
+	combate.tooltip_text = "Volver al combate"
+	m.expandir(combate)
+	var mesa_btn = m.boton(navegacion,"Mesa",m.cancelar)
+	mesa_btn.tooltip_text = "Volver a la mesa"
+	m.expandir(mesa_btn)
 
 func contador_botin() -> void:
 	objetos.fit_to_longest_item = false
@@ -159,9 +174,11 @@ func cargar(plan: Dictionary) -> void:
 
 func refrescar_libro() -> void:
 	limpiar(lista)
-	m.boton(lista,"+ Nuevo encuentro",nuevo)
+	var opciones = m.ui.columnas(lista,2)
+	m.expandir(m.boton(opciones,"Nuevo",nuevo))
 	for k in libro:
-		var b: Button = m.boton(lista,k,cargar.bind(libro[k]))
+		var b: Button = m.boton(opciones,k,cargar.bind(libro[k]))
+		m.expandir(b)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 func guardar() -> void:
@@ -281,7 +298,7 @@ func actualizar() -> void:
 		return
 	biblioteca.text = "Biblioteca · %d %s"%[libro.size(),"▾" if lista.visible else "▸"]
 	eliminar.disabled = not libro.has(borrador.nombre)
-	plantilla.text = "Finalizar colocación" if preparando else "Colocar PNJ en el mapa"
+	plantilla.text = "Finalizar" if preparando else "Colocar PNJ"
 	mensaje.text = "Preparación privada"
 	if marcado>=0: mensaje.text = "Ajustá la ronda y pulsá el mapa para mover el PNJ."
 	elif preparando: mensaje.text = "Pulsá el mapa para añadir enemigos."
@@ -303,9 +320,12 @@ func actualizar() -> void:
 		m.boton(fila,"×",quitar.bind(i))
 	rotulo_botin()
 	limpiar(premios,3)
+	var recompensas = m.ui.columnas(premios,2)
 	for i in borrador.items.size():
 		var a = borrador.items[i]
-		m.boton(premios,"%s × %d  ·  Quitar"%[a[0],a[1]],quitar_premio.bind(i)).clip_text = true
+		var quitar_btn = m.boton(recompensas,"%s × %d  ·  Quitar"%[a[0],a[1]],quitar_premio.bind(i))
+		quitar_btn.clip_text = true
+		m.expandir(quitar_btn)
 
 func ver_activo() -> void:
 	limpiar(partida)
@@ -314,19 +334,21 @@ func ver_activo() -> void:
 	m.ui.ayuda(partida,estimar(a.plan)+" · Estimación por PG de todas las oleadas")
 	var r := siguiente()
 	var texto := "Sin más refuerzos" if r==0 else "Adelantar oleada · Ronda %d"%(r+a.inicio-1)
-	m.boton(partida,texto,enviar.bind(r)).disabled = r==0
+	var oleadas = m.ui.columnas(partida,2)
+	m.boton(oleadas,texto,enviar.bind(r)).disabled = r==0
 	if m.escena.fichas.any(func(f): return f.get("oculto_dm",false)):
 		m.ui.ayuda(partida,"Los PNJ ocultos no entran en la iniciativa hasta que los reveles.")
 	for i in m.escena.fichas.size():
 		var f = m.escena.fichas[i]
 		if f.get("oculto_dm",false):
-			m.boton(partida,"Revelar · "+m.combate.nombre(i),revelar.bind(i)).clip_text = true
+			m.boton(oleadas,"Revelar · "+m.combate.nombre(i),revelar.bind(i)).clip_text = true
 	partida.add_child(HSeparator.new())
 	m.ui.etiqueta(partida,"Recompensas · %d oro"%a.plan.oro,15,m.ORO)
 	for item in a.plan.items: m.ui.ayuda(partida,"%s × %d"%[item[0],item[1]])
-	m.boton(partida,"Entregado" if a.entregado else "Entregar a la reserva",entregar).disabled = a.entregado
-	m.boton(partida,"Reiniciar encuentro",func(): m.preguntar("Reponer solo los enemigos y sus oleadas sin tocar a los PJ ni el botín entregado",reiniciar,true))
-	m.boton(partida,"Cerrar encuentro",func(): m.preguntar("Retirar los enemigos y cerrar el encuentro sin entregar recompensas pendientes",finalizar,true))
+	var acciones = m.ui.columnas(partida,2)
+	m.boton(acciones,"Entregado" if a.entregado else "Entregar",entregar).disabled = a.entregado
+	m.boton(acciones,"Reiniciar",func(): m.preguntar("Reponer solo los enemigos y sus oleadas sin tocar a los PJ ni el botín entregado",reiniciar,true))
+	m.boton(acciones,"Cerrar",func(): m.preguntar("Retirar los enemigos y cerrar el encuentro sin entregar recompensas pendientes",finalizar,true))
 
 func disponibles(plan: Dictionary) -> bool:
 	indexar()

@@ -26,6 +26,10 @@ var propias := []
 var iniciar: Button
 var copiar: Button
 var revocar: Button
+var nuevo_nombre := LineEdit.new()
+var nuevo_rol := OptionButton.new()
+var opciones_red := HBoxContainer.new()
+var opciones_boton: Button
 
 func construir(mesa) -> void:
 	m = mesa
@@ -33,7 +37,7 @@ func construir(mesa) -> void:
 	theme = m.theme
 	transient = true
 	exclusive = true
-	title = "Arcanum · Juego en red local"
+	title = "Arcanum · Jugar con otras personas"
 	hide()
 	close_requested.connect(cerrar)
 	red.recibido.connect(refrescar)
@@ -64,36 +68,51 @@ func construir(mesa) -> void:
 	estado.modulate = m.VERDE
 	v.add_child(menu)
 	menu.add_theme_constant_override("separation",10)
-	m.ui.etiqueta(menu,"ALOJAR LA MESA ABIERTA",15,m.ORO)
-	m.ui.ayuda(menu,"Elegí la dirección IPv4 de la red que compartís con tus invitados. Primero creá los participantes en Partida → Permisos y fichas.")
+	m.ui.etiqueta(menu,"CREAR UNA MESA PARA JUGAR EN CASA",15,m.ORO)
+	m.ui.ayuda(menu,"Conectá las computadoras a la misma red de casa. Abrí la mesa y compartí una invitación privada con cada persona.")
 	var fila = m.fila(menu)
-	fila.add_child(direcciones)
+	iniciar = m.boton(fila,"Abrir mesa para invitados",alternar)
+	opciones_boton = m.boton(fila,"Opciones de conexión",func(): opciones_red.visible = not opciones_red.visible)
+	menu.add_child(opciones_red)
+	opciones_red.visible = false
+	m.ui.etiqueta(opciones_red,"Conexión de esta computadora:",14,m.ORO)
+	opciones_red.add_child(direcciones)
 	m.expandir(direcciones)
-	iniciar = m.boton(fila,"Iniciar mesa",alternar)
 	menu.add_child(host)
 	host.add_theme_constant_override("separation",10)
+	fila = m.fila(host)
+	nuevo_nombre.placeholder_text = "Nombre de la persona"
+	nuevo_nombre.max_length = 40
+	fila.add_child(nuevo_nombre)
+	m.expandir(nuevo_nombre)
+	nuevo_rol.add_item("Jugador")
+	nuevo_rol.add_item("Observador")
+	fila.add_child(nuevo_rol)
+	m.boton(fila,"Añadir persona",agregar_persona)
+	nuevo_nombre.text_submitted.connect(func(_texto): agregar_persona())
 	fila = m.fila(host)
 	fila.add_child(personas)
 	personas.fit_to_longest_item = false
 	m.expandir(personas)
-	copiar = m.boton(fila,"Copiar nueva invitación",invitar)
-	revocar = m.boton(fila,"Revocar acceso",anular)
+	copiar = m.boton(fila,"Copiar invitación",invitar)
+	revocar = m.boton(fila,"Quitar acceso",anular)
 	participantes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	participantes.max_lines_visible = 3
 	host.add_child(participantes)
-	m.ui.ayuda(host,"Enviá cada invitación en privado. Renovarla desconecta al titular anterior. Volver al tablero mantiene la mesa en línea.")
+	m.ui.ayuda(host,"Elegí una persona y enviá su invitación en privado. Al copiar otra, la anterior deja de funcionar. Podés volver al tablero sin cerrar la mesa.")
 	menu.add_child(unirse)
 	unirse.add_child(HSeparator.new())
-	m.ui.etiqueta(unirse,"UNIRSE COMO JUGADOR U OBSERVADOR",15,m.ORO)
-	m.ui.ayuda(unirse,"Pegá la invitación completa del máster. El rol se asigna en la mesa de origen.")
+	m.ui.etiqueta(unirse,"UNIRSE A UNA MESA",15,m.ORO)
+	m.ui.ayuda(unirse,"Pedile una invitación al máster y copiala. Después pegala aquí para entrar.")
 	fila = m.fila(unirse)
-	codigo.placeholder_text = "Invitación privada ARC1-…"
+	codigo.placeholder_text = "Pegá aquí tu invitación"
 	codigo.secret = true
 	codigo.max_length = 8192
 	fila.add_child(codigo)
 	m.expandir(codigo)
 	codigo.text_submitted.connect(func(_texto): entrar())
-	m.boton(fila,"Conectar",entrar)
+	m.boton(fila,"Pegar",pegar_invitacion)
+	m.boton(fila,"Unirme",entrar)
 	aviso.modulate = m.ORO
 	aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	menu.add_child(aviso)
@@ -140,13 +159,31 @@ func abrir() -> void:
 	direcciones.add_item("127.0.0.1")
 	for i in direcciones.item_count:
 		if direcciones.get_item_text(i)==red.direccion: direcciones.select(i)
+	actualizar_personas()
+	refrescar()
+	popup_centered(Vector2i(800,570))
+
+func actualizar_personas(elegir := "") -> void:
 	personas.clear()
 	var grupo = m.permisos.grupo()
 	for id in grupo:
 		personas.add_item(grupo[id].nombre+" · "+grupo[id].rol.capitalize())
 		personas.set_item_metadata(personas.item_count-1,id)
+		if id==elegir: personas.select(personas.item_count-1)
+
+func agregar_persona() -> void:
+	var id: String = m.permisos.agregar(nuevo_nombre.text,"jugador" if nuevo_rol.selected==0 else "observador")
+	if id=="":
+		aviso.text = "Escribí un nombre válido que no esté repetido. Podés añadir hasta 32 personas."
+		return
+	nuevo_nombre.clear()
+	actualizar_personas(id)
+	aviso.text = "Persona añadida. Copiá su invitación y envíasela en privado. Para asignar fichas, abrí Permisos y fichas desde Partida."
 	refrescar()
-	popup_centered(Vector2i(730,450))
+
+func pegar_invitacion() -> void:
+	codigo.text = DisplayServer.clipboard_get().strip_edges().replace("\n","").replace("\r","")
+	aviso.text = "Invitación pegada. Tocá Unirme." if not codigo.text.is_empty() else "Primero copiá la invitación que te envió el máster."
 
 func cerrar() -> void:
 	if red.cliente!=null: red.detener()
@@ -159,9 +196,9 @@ func alternar() -> void:
 		aviso.text = "Mesa cerrada. Todas las invitaciones caducaron."
 	else:
 		var ip := direcciones.get_item_text(direcciones.selected)
-		if not red.iniciar(ip): aviso.text = "No se pudo abrir la mesa. Revisá la dirección y el puerto TCP 28461."
-		elif ip=="127.0.0.1": aviso.text = "Esta dirección solo funciona en este equipo."
-		else: aviso.text = "Seleccioná un participante para crear su invitación."
+		if not red.iniciar(ip): aviso.text = "No se pudo abrir la mesa. Comprobá tu conexión o probá otra en Opciones de conexión."
+		elif ip=="127.0.0.1": aviso.text = "La mesa está abierta solo en esta computadora. Conectate a la red de casa para invitar a otras personas."
+		else: aviso.text = "Mesa abierta. Añadí o elegí una persona para copiar su invitación."
 	refrescar()
 
 func invitar() -> void:
@@ -183,6 +220,8 @@ func entrar() -> void:
 		aviso.text = ""
 		size = (m.get_window().content_scale_size-Vector2i(70,90)).min(Vector2i(1370,870))
 		move_to_center()
+	else:
+		aviso.text = "No se pudo usar esa invitación. Copiala completa o pedile una nueva al máster."
 	refrescar()
 
 func mover(i: int) -> void:
@@ -198,11 +237,15 @@ func refrescar() -> void:
 	host.visible = alojando
 	unirse.visible = not alojando
 	direcciones.disabled = alojando
-	iniciar.text = "Cerrar mesa" if alojando else "Iniciar mesa"
+	iniciar.text = "Cerrar mesa para invitados" if alojando else "Abrir mesa para invitados"
+	opciones_boton.disabled = alojando
+	direcciones.disabled = alojando
 	copiar.disabled = personas.selected<0
 	revocar.disabled = personas.selected<0
 	salir.text = "Desconectar" if visita else "Volver al tablero"
 	estado.text = red.estado
+	if alojando: estado.text = "Mesa abierta para invitados"
+	elif visita and red.sesion=="": estado.text = "Conectando a la mesa…"
 	escucha.visible = visita
 	ver.visible = visita
 	ver.texture = red.imagen

@@ -72,9 +72,9 @@ func probar() -> void:
 	ambiente.bucle.button_pressed = true
 	var saliente = ambiente.activo
 	escoger(ambiente,"incluido_noche")
-	assert(saliente.playing and ambiente.activo!=saliente and ambiente.transiciones.size()==2)
+	assert(saliente.playing and ambiente.activo!=saliente and ambiente.pistas.size()==2)
 	await create_timer(.7).timeout
-	assert(not saliente.playing and ambiente.activo.playing)
+	assert(saliente.playing and ambiente.activo.playing)
 	fx.parar.pressed.emit()
 	assert(fx.activo==null and ambiente.activo.playing)
 	assert(m.archivos.guardar(1,m.datos))

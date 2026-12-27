@@ -46,7 +46,7 @@ func probar() -> void:
 		if dado.tipo==100: assert(dado.valor%10==0 and dado.valor<=90)
 		else: assert(dado.valor>=1 and dado.valor<=dado.tipo)
 	assert(d.resultado==total)
-	await create_timer(1.9).timeout
+	await create_timer(d.duracion+0.15).timeout
 	assert(not d.girando)
 	await captura("siete_dados",root)
 	m.ui.reducido.button_pressed = true

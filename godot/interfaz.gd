@@ -37,7 +37,22 @@ const SIMBOLOS := {
 	"mas":"M5 12h14 M12 5v14","menos":"M5 12h14",
 	"flecha":"M8 5l7 7-7 7",
 	"escudo":"M12 2l9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6z",
-	"punto":"M12 3l8 9-8 9-8-9z"
+	"punto":"M12 3l8 9-8 9-8-9z",
+	"accion_agregar":"M12 3v18 M3 12h18",
+	"accion_quitar":"M4 6h16 M9 3h6 M7 6l1 15h8l1-15 M10 10v7 M14 10v7",
+	"accion_guardar":"M4 3h13l4 4v14H3V3z M7 3v6h9V3 M7 21v-8h10v8",
+	"accion_editar":"M4 20l4-1L20 7l-3-3L5 16z M14 7l3 3",
+	"accion_copiar":"M8 8h12v13H8z M4 16V3h12v3",
+	"accion_volver":"M10 5l-7 7 7 7 M4 12h16",
+	"accion_avanzar":"M14 5l7 7-7 7 M20 12H4",
+	"accion_ver":"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+	"accion_configurar":"M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.5 5.5l2 2 M16.5 16.5l2 2 M18.5 5.5l-2 2 M7.5 16.5l-2 2 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0",
+	"accion_reproducir":"M7 4l13 8-13 8z",
+	"accion_pausa":"M7 4h3v16H7z M14 4h3v16h-3z",
+	"accion_dado":"M4 4h16v16H4z M8 8h.1 M12 12h.1 M16 16h.1",
+	"accion_confirmar":"M3 12l6 6L21 5",
+	"accion_salud":"M12 21L3.5 12A5.7 5.7 0 0 1 12 4.7A5.7 5.7 0 0 1 20.5 12z",
+	"accion_chat":"M3 4h18v13H9l-5 4v-4H3z M7 9h10 M7 13h6"
 }
 
 var m
@@ -133,6 +148,75 @@ func simbolo(id: String,px := 22) -> Texture2D:
 		img.resize(px,px,Image.INTERPOLATE_LANCZOS)
 		iconos[llave] = ImageTexture.create_from_image(img)
 	return iconos[llave]
+
+# Los formularios del panel comparten el mismo lenguaje visual que la barra lateral.
+func icono_boton(texto: String) -> String:
+	var t := texto.to_lower().strip_edges()
+	for par in [
+		["accion_quitar",["borrar","eliminar","quitar","retirar","vaciar","×"]],
+		["accion_copiar",["duplicar","copiar","pegar"]],
+		["efectos",["fuego","escarcha","veneno","aura","dorado","efecto"]],
+		["magia",["lanzar","hechizo","magia","conjuro"]],
+		["accion_dado",["tirar","iniciativa","dados"]],
+		["accion_guardar",["guardar","grabar","exportar"]],
+		["accion_editar",["editar","renombrar","modificar"]],
+		["accion_volver",["volver","anterior","deshacer","restaurar","cerrar"]],
+		["accion_avanzar",["siguiente","continuar","rehacer"]],
+		["accion_agregar",["añadir","agregar","sumar","nuevo","nueva","colocar","crear","+ "]],
+		["accion_pausa",["pausar","detener","silenciar"]],
+		["accion_reproducir",["reproducir","iniciar","desplegar","abrir","retomar"]],
+		["accion_ver",["mostrar","ocultar","revelar","visible","visor","niebla"]],
+		["accion_salud",["pg","curar","revivir","estabilizar","descanso","salud"]],
+		["accion_chat",["chat","mensaje"]],
+		["combate",["atacar","combate","ataque"]],
+		["mercado",["mercado","comprar","vender","botín","recompensa"]],
+		["grupo",["viajar","grupo","trasladar"]],
+		["accion_confirmar",["aplicar","aceptar","confirmar","asignar","éxito"]],
+		["accion_configurar",["configurar","ajustar","opciones","permiso"]]
+	]:
+		for palabra in par[1]:
+			if palabra in t: return par[0]
+	return ""
+
+func icono_contexto(b: Button) -> String:
+	for par in [[m.panel_combate,"combate"],[m.encuentros,"encuentros"],[m.magia,"magia"],
+		[m.estados,"estados"],[m.recursos,"recursos"],[m.mercado,"mercado"],
+		[m.viajes,"grupo"],[m.eventos,"eventos"],[m.capas,"capas"],
+		[m.efectos,"efectos"],[m.panel_luz,"luz"],[m.panel_niebla,"niebla"],
+		[m.cronicas,"cronicas"],[m.diario,"diario"],[m.mezcla,"mezcla"],
+		[visor,"visor"],[partida,"partida"],[medir,"medir"],[m.ajustes,"grid"]]:
+		if par[0].is_ancestor_of(b): return par[1]
+	return "actors"
+
+func decorar_boton(nodo: Node) -> void:
+	if not is_instance_valid(nodo) or not nodo is Button or nodo is OptionButton or nodo is CheckBox or nodo is CheckButton: return
+	var b := nodo as Button
+	if not lateral.is_ancestor_of(b) or b.text.strip_edges().is_empty(): return
+	if b.icon!=null and (not b.has_meta("icono_automatico") or b.get_meta("icono_automatico")!=b.icon): return
+	var id := icono_boton(b.text)
+	if id.is_empty(): id = icono_contexto(b)
+	b.icon = simbolo(id,16)
+	b.set_meta("icono_automatico",b.icon)
+	b.add_theme_color_override("icon_normal_color",ORO)
+	b.add_theme_color_override("icon_disabled_color",HUMO)
+
+func nodo_anadido(nodo: Node) -> void:
+	if nodo is Button:
+		decorar_boton(nodo)
+		call_deferred("decorar_diferido",nodo.get_instance_id())
+
+func decorar_diferido(id: int) -> void:
+	var nodo = instance_from_id(id)
+	if is_instance_valid(nodo): decorar_boton(nodo)
+
+func columnas(padre: Control,cantidad: int) -> GridContainer:
+	var tabla := GridContainer.new()
+	tabla.columns = cantidad
+	tabla.add_theme_constant_override("h_separation",6)
+	tabla.add_theme_constant_override("v_separation",6)
+	padre.add_child(tabla)
+	m.expandir(tabla)
+	return tabla
 
 func caja(color: Color, borde := Color.TRANSPARENT, radio := 8, margen := 7) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -245,6 +329,7 @@ func animar_boton(b: Button, factor: float) -> void:
 
 func construir(mesa) -> void:
 	m = mesa
+	m.get_tree().node_added.connect(nodo_anadido)
 	m.theme = tema()
 	var raiz := HBoxContainer.new()
 	m.add_child(raiz)
@@ -442,24 +527,33 @@ func extras() -> void:
 	medir.add_child(HSeparator.new())
 	marca_medida = etiqueta(medir,"",17,MENTA)
 	marca_medida.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	m.medir_limpio = m.boton(medir,"Borrar medida",func(): m.trazo=false; m.midiendo=false; m.tablero.queue_redraw())
-	m.boton(medir,"Configurar cuadrícula",m.mostrar_ajustes.bind(true))
+	var medidas_botones := columnas(medir,2)
+	m.medir_limpio = m.boton(medidas_botones,"Borrar medida",func(): m.trazo=false; m.midiendo=false; m.tablero.queue_redraw())
+	m.expandir(m.medir_limpio)
+	m.expandir(m.boton(medidas_botones,"Cuadrícula",m.mostrar_ajustes.bind(true)))
 	etiqueta(visor,"PANTALLA DE JUGADORES",12,ORO)
 	info_visor = etiqueta(visor,"",16,MENTA)
-	m.btn_visor = m.boton(visor,"Abrir visor",m.alternar_visor)
+	var visor_botones := columnas(visor,2)
+	m.btn_visor = m.boton(visor_botones,"Abrir visor",m.alternar_visor)
+	m.expandir(m.btn_visor)
 	acento(m.btn_visor)
-	recuperar = m.boton(visor,"Centrar visor en esta pantalla",m.centrar_visor)
+	recuperar = m.boton(visor_botones,"Centrar",m.centrar_visor)
+	recuperar.tooltip_text = "Centrar visor en esta pantalla"
+	m.expandir(recuperar)
 	var pausa := CheckButton.new()
 	pausa.text = "Pausar proyección"
 	visor.add_child(pausa)
 	pausa.toggled.connect(func(v): m.pausa.button_pressed=v)
 	m.pausa.toggled.connect(pausa.set_pressed_no_signal)
 	m.proyeccion.construir(m,visor)
-	m.boton(visor,"Editar niebla de guerra",m.abrir_niebla)
-	m.boton(visor,"Configurar iluminación",m.abrir_luces)
+	var visibilidad_botones := columnas(visor,2)
+	m.expandir(m.boton(visibilidad_botones,"Editar niebla",m.abrir_niebla))
+	m.expandir(m.boton(visibilidad_botones,"Iluminación",m.abrir_luces))
 	etiqueta(partida,"RED Y CHAT",12,ORO)
-	m.boton(partida,"Permisos y fichas",m.panel_permisos.abrir)
-	m.panel_red.boton = m.boton(partida,"Juego en red",m.panel_red.abrir)
+	var red_botones := columnas(partida,2)
+	m.expandir(m.boton(red_botones,"Permisos y fichas",m.panel_permisos.abrir))
+	m.panel_red.boton = m.boton(red_botones,"Juego en red",m.panel_red.abrir)
+	m.expandir(m.panel_red.boton)
 	acento(m.panel_red.boton)
 	ayuda(partida,"Iniciá una mesa o conectate con una invitación para habilitar el chat. El máster lo abre abajo y los invitados junto al volumen.")
 	partida.add_child(HSeparator.new())
@@ -472,15 +566,16 @@ func extras() -> void:
 		abrir_extra("partida"))
 	sesion = etiqueta(partida,"",14,MENTA)
 	sesion.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var guardar: Button = m.boton(partida,"Guardar partida",m.guardar)
+	var partida_botones := columnas(partida,2)
+	var guardar: Button = m.boton(partida_botones,"Guardar partida",m.guardar)
+	m.expandir(guardar)
 	acento(guardar)
-	m.boton(partida,"Nueva partida",func(): m.preguntar("Abrir una mesa nueva sin guardar los cambios",m.nueva,m.cambios))
+	m.expandir(m.boton(partida_botones,"Nueva partida",func(): m.preguntar("Abrir una mesa nueva sin guardar los cambios",m.nueva,m.cambios)))
 	m.auto_guardado.construir(m,partida)
 	etiqueta(partida,"PARTIDAS GUARDADAS",12,ORO)
 	partida.add_child(m.slots)
-	var fila_guardadas = m.fila(partida)
+	var fila_guardadas := columnas(partida,2)
 	for accion in ["Retomar","Duplicar","Renombrar","Eliminar"]:
-		if accion=="Renombrar": fila_guardadas = m.fila(partida)
 		var fn: Callable = m.pedir_nombre.bind(accion)
 		if accion=="Retomar": fn = m.retomar
 		elif accion=="Eliminar": fn = m.pedir_eliminar
@@ -496,18 +591,28 @@ func extras() -> void:
 	papelera.add_child(m.eliminadas)
 	m.eliminadas.fit_to_longest_item = false
 	m.eliminadas.item_selected.connect(func(_i): m.estado_papelera())
-	m.recuperar_partida = m.boton(papelera,"Restaurar",m.recuperar_eliminada)
-	m.borrar_definitivo = m.boton(papelera,"Eliminar definitivamente",m.confirmar_destruccion)
+	var papelera_botones := columnas(papelera,2)
+	m.recuperar_partida = m.boton(papelera_botones,"Restaurar",m.recuperar_eliminada)
+	m.expandir(m.recuperar_partida)
+	m.borrar_definitivo = m.boton(papelera_botones,"Eliminar",m.confirmar_destruccion)
+	m.borrar_definitivo.tooltip_text = "Eliminar definitivamente"
+	m.expandir(m.borrar_definitivo)
 	m.borrar_definitivo.add_theme_color_override("font_color",Color("ffaba2"))
 	m.papelera.toggled.connect(func(ver):
 		papelera.visible = ver
 		m.refrescar_papelera())
-	m.boton(partida,"Botín y cofres",func(): m.botin.abrir_en(m.elegido+1))
-	m.boton(partida,"Mercado mágico",m.mercado.abrir)
+	var comercio_botones := columnas(partida,2)
+	m.expandir(m.boton(comercio_botones,"Botín y cofres",func(): m.botin.abrir_en(m.elegido+1)))
+	m.expandir(m.boton(comercio_botones,"Mercado mágico",m.mercado.abrir))
 	partida.add_child(HSeparator.new())
 	etiqueta(partida,"INTERFAZ",12,ORO)
-	m.atajos.construir(m,partida)
-	m.buscador.construir(m,partida)
+	var herramientas := columnas(partida,2)
+	m.atajos.construir(m,herramientas)
+	m.buscador.construir(m,herramientas)
+	for b in herramientas.get_children():
+		b.tooltip_text = b.text
+		b.text = "Atajos" if b.text.begins_with("Configurar") else "Buscar"
+		m.expandir(b)
 	reducido.text = "Reducir animaciones"
 	partida.add_child(reducido)
 	reducido.toggled.connect(func(v):

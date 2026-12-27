@@ -38,6 +38,7 @@ func construir(mesa) -> void:
 		var b: Button = m.boton(paleta,"",aplicar.bind(efecto))
 		m.expandir(b)
 		b.text = efecto
+		m.ui.decorar_boton(b)
 		b.toggle_mode = true
 		b.add_theme_color_override("font_color",COLORES[efecto])
 		botones[efecto] = b
@@ -45,20 +46,27 @@ func construir(mesa) -> void:
 	m.expandir(botones[""])
 	areas.construir_lista(self)
 	add_child(HSeparator.new())
-	var nueva: Button = m.boton(self,"Colocar puerta de roble",nueva_puerta)
+	var puertas = m.ui.columnas(self,2)
+	var nueva: Button = m.boton(puertas,"Puerta",nueva_puerta)
+	nueva.tooltip_text = "Colocar puerta de roble"
+	m.expandir(nueva)
 	nueva.icon = preload("res://assets/entorno/puerta_roble.jpg")
 	nueva.add_theme_constant_override("icon_max_width",32)
 	nueva.expand_icon = true
+	var volver = m.boton(puertas,"Volver",m.cancelar)
+	volver.tooltip_text = "Volver a la mesa"
+	m.expandir(volver)
 	add_child(controles)
-	var fila = m.fila(controles)
+	var fila = m.ui.columnas(controles,3)
 	abrir_btn = m.boton(fila,"Abrir",alternar)
 	llave = m.boton(fila,"Desbloquear",bloquear)
 	m.expandir(abrir_btn)
 	m.expandir(llave)
-	m.boton(controles,"Retirar puerta",retirar)
+	var quitar = m.boton(fila,"Retirar",retirar)
+	quitar.tooltip_text = "Retirar puerta"
+	m.expandir(quitar)
 	m.ui.ayuda(self,"Las puertas cerradas bloquean la luz y la visión dinámica. La niebla manual se conserva.")
 	m.edicion.construir(self)
-	m.boton(self,"Volver a la mesa",m.cancelar)
 
 func abrir() -> void:
 	m.cancelar()
