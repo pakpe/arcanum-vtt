@@ -21,6 +21,12 @@ var historial := []
 var futuros := []
 var deshacer: Button
 var rehacer: Button
+var editor_lugares := VBoxContainer.new()
+var lugares_lista := OptionButton.new()
+var lugar_destino := OptionButton.new()
+var lugar_numero := SpinBox.new()
+var lugar_nombre := LineEdit.new()
+var lugar_espera := {}
 
 static func punto(v: Variant) -> bool:
 	if not v is Array or v.size()!=2: return false
@@ -30,6 +36,14 @@ static func punto(v: Variant) -> bool:
 
 static func valida(e: Dictionary,id: String,mapas: Dictionary) -> bool:
 	if e.has("regreso") and not punto(e.regreso): return false
+	if e.has("lugares"):
+		if not e.lugares is Array or e.lugares.size()>100: return false
+		for l in e.lugares:
+			if not l is Dictionary or not l.get("nombre") is String or l.nombre.strip_edges()=="" or l.nombre.length()>80 or "\n" in l.nombre or "\r" in l.nombre: return false
+			if not l.get("numero") is int and not l.get("numero") is float: return false
+			if not is_finite(l.numero) or l.numero!=int(l.numero) or l.numero<1 or l.numero>999: return false
+			if not punto(l.get("p")) or not punto(l.get("llegada")): return false
+			if not l.get("destino") is String or (l.destino!="" and (l.destino==id or not mapas.has(l.destino))): return false
 	var pasos = e.get("pasos",[])
 	if not pasos is Array or pasos.size()>100: return false
 	for p in pasos:
@@ -63,6 +77,31 @@ func construir(mesa) -> void:
 		m.expandir(b)
 		b.tooltip_text = "Movimientos y copias del grupo en este mapa"
 	add_child(HSeparator.new())
+	m.ui.etiqueta(editor_lugares,"LUGARES DEL MAPA PRINCIPAL",14,m.ORO)
+	add_child(editor_lugares)
+	lugares_lista.fit_to_longest_item = false
+	editor_lugares.add_child(lugares_lista)
+	lugares_lista.item_selected.connect(cargar_lugar)
+	var elegir_fila = m.fila(editor_lugares)
+	m.expandir(m.boton(elegir_fila,"Elegir en mapa",elegir_lugar_en_mapa))
+	lugar_nombre.placeholder_text = "Etiqueta del lugar"
+	lugar_nombre.max_length = 80
+	editor_lugares.add_child(lugar_nombre)
+	var datos_lugar = m.fila(editor_lugares)
+	m.ui.etiqueta(datos_lugar,"Número",14)
+	lugar_numero.min_value = 1
+	lugar_numero.max_value = 999
+	lugar_numero.step = 1
+	datos_lugar.add_child(lugar_numero)
+	lugar_destino.fit_to_longest_item = false
+	datos_lugar.add_child(lugar_destino)
+	m.expandir(lugar_destino)
+	var botones_lugar = m.ui.columnas(editor_lugares,2)
+	m.expandir(m.boton(botones_lugar,"Ubicar en mapa",ubicar_lugar))
+	m.expandir(m.boton(botones_lugar,"Guardar cambios",guardar_lugar))
+	m.expandir(m.boton(botones_lugar,"Quitar lugar",quitar_lugar))
+	m.ui.ayuda(editor_lugares,"Elegí Nuevo o un lugar existente, completá los datos y ubicalo en el mapa. Las imágenes se importan en Biblioteca → Mapas.")
+	add_child(HSeparator.new())
 	m.ui.etiqueta(self,"Destino del grupo",15,m.ORO)
 	destinos.fit_to_longest_item = false
 	add_child(destinos)
@@ -86,6 +125,7 @@ func construir(mesa) -> void:
 func cerrar() -> void:
 	hide()
 	accion = ""
+	lugar_espera = {}
 	indices.clear()
 	historial.clear()
 	futuros.clear()
@@ -102,11 +142,127 @@ func abrir() -> void:
 		destinos.add_item(m.catalogo.maps[id].name)
 		destinos.set_item_metadata(destinos.item_count-1,id)
 	if m.elegido>=0: indices.append(m.elegido)
+	editor_lugares.visible = m.datos.mapa==preload("res://pueblo_lugares.gd").MAPA and m.datos.historia==m.biblioteca.INICIAL
+	if editor_lugares.visible: refrescar_lugares()
 	refrescar_rutas()
 	actualizar()
 
 func disponible(id: String) -> bool:
 	return m.catalogo.maps.has(id) and m.biblioteca.pertenece("maps",id) and not m.biblioteca.ocultos.has(id)
+
+func refrescar_lugares(seleccion := 0) -> void:
+	lugares_lista.clear()
+	lugares_lista.add_item("+ Nuevo lugar")
+	var sitios: Array = preload("res://pueblo_lugares.gd").lista(m)
+	for sitio in sitios: lugares_lista.add_item("%s · %s" % [sitio.numero,sitio.nombre])
+	lugar_destino.clear()
+	lugar_destino.add_item("Sin mapa vinculado")
+	lugar_destino.set_item_metadata(0,"")
+	for id in m.biblioteca.ordenados("maps"):
+		if id==m.datos.mapa or not disponible(id): continue
+		lugar_destino.add_item(m.catalogo.maps[id].name)
+		lugar_destino.set_item_metadata(lugar_destino.item_count-1,id)
+	lugares_lista.select(clampi(seleccion,0,lugares_lista.item_count-1))
+	cargar_lugar(lugares_lista.selected)
+
+func cargar_lugar(indice: int) -> void:
+	var sitios: Array = preload("res://pueblo_lugares.gd").lista(m)
+	if indice<=0 or indice>sitios.size():
+		lugar_nombre.clear()
+		var maximo := 0
+		for sitio in sitios: maximo = maxi(maximo,int(sitio.numero))
+		lugar_numero.value = mini(999,maximo+1)
+		lugar_destino.select(0)
+		return
+	var sitio: Dictionary = sitios[indice-1]
+	lugar_nombre.text = sitio.nombre
+	lugar_numero.value = sitio.numero
+	var seleccionado := 0
+	for i in lugar_destino.item_count:
+		if lugar_destino.get_item_metadata(i)==sitio.destino: seleccionado = i; break
+	if seleccionado==0 and sitio.destino!="" and m.catalogo.maps.has(sitio.destino):
+		lugar_destino.add_item(m.catalogo.maps[sitio.destino].name+" (archivado)")
+		seleccionado = lugar_destino.item_count-1
+		lugar_destino.set_item_metadata(seleccionado,sitio.destino)
+	lugar_destino.select(seleccionado)
+
+func datos_lugar() -> Dictionary:
+	var nombre := lugar_nombre.text.strip_edges()
+	if nombre=="" or "\n" in nombre or "\r" in nombre:
+		m.aviso.text = "Escribí una etiqueta para el lugar."
+		return {}
+	var numero := int(lugar_numero.value)
+	var sitios: Array = preload("res://pueblo_lugares.gd").lista(m)
+	var indice := lugares_lista.selected-1
+	for i in sitios.size():
+		if i!=indice and int(sitios[i].numero)==numero:
+			m.aviso.text = "Ese número ya corresponde a otro lugar."
+			return {}
+	if indice<0 and sitios.size()>=100:
+		m.aviso.text = "Máximo de 100 lugares por mapa."
+		return {}
+	var destino: String = lugar_destino.get_selected_metadata() if lugar_destino.selected>=0 else ""
+	if destino!="" and not m.catalogo.maps.has(destino): return {}
+	return {"numero":numero,"nombre":nombre,"destino":destino}
+
+func elegir_lugar_en_mapa() -> void:
+	accion = "lugar_elegir"
+	m.aviso.text = "Hacé clic en un marcador para editarlo."
+
+func ubicar_lugar() -> void:
+	lugar_espera = datos_lugar()
+	if lugar_espera.is_empty(): return
+	accion = "lugar_pos"
+	m.aviso.text = "Hacé clic en el mapa principal para colocar el lugar."
+
+func guardar_lugar() -> void:
+	var indice := lugares_lista.selected-1
+	if indice<0:
+		m.aviso.text = "Para un lugar nuevo, elegí Ubicar en mapa."
+		return
+	var datos := datos_lugar()
+	if datos.is_empty(): return
+	var sitios: Array = preload("res://pueblo_lugares.gd").editable(m)
+	if indice>=sitios.size(): return
+	sitios[indice].merge(datos,true)
+	refrescar_lugares(indice+1)
+	refrescar_rutas()
+	m.marcar()
+	m.aviso.text = "Lugar actualizado. Guardá la partida para conservarlo."
+
+func guardar_lugar_en(uv: Vector2) -> void:
+	if lugar_espera.is_empty() or m.datos.mapa!=preload("res://pueblo_lugares.gd").MAPA: return
+	var indice := lugares_lista.selected-1
+	var sitios: Array = preload("res://pueblo_lugares.gd").editable(m)
+	if indice>=0 and indice<sitios.size():
+		sitios[indice].merge(lugar_espera,true)
+		sitios[indice].p = [uv.x,uv.y]
+	else:
+		var nuevo := lugar_espera.duplicate()
+		nuevo.p = [uv.x,uv.y]
+		nuevo.llegada = [0.5,0.85]
+		sitios.append(nuevo)
+		indice = sitios.size()-1
+	lugar_espera = {}
+	accion = ""
+	refrescar_lugares(indice+1)
+	refrescar_rutas()
+	m.marcar()
+	m.aviso.text = "Lugar ubicado. Guardá la partida para conservarlo."
+
+func quitar_lugar() -> void:
+	var indice := lugares_lista.selected-1
+	var sitios: Array = preload("res://pueblo_lugares.gd").lista(m)
+	if indice<0 or indice>=sitios.size(): return
+	var nombre: String = sitios[indice].nombre
+	m.preguntar("Quitar el marcador «%s» de esta partida?" % nombre,func():
+		if m.datos.mapa!=preload("res://pueblo_lugares.gd").MAPA: return
+		var editables: Array = preload("res://pueblo_lugares.gd").editable(m)
+		if indice>=editables.size() or editables[indice].nombre!=nombre: return
+		editables.remove_at(indice)
+		refrescar_lugares()
+		refrescar_rutas()
+		m.marcar(),true)
 
 func seleccionar(clase: String) -> void:
 	indices.clear()
@@ -144,6 +300,11 @@ func tecla(e: InputEventKey) -> bool:
 	return true
 
 func entrada(e: InputEvent) -> bool:
+	if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and e.pressed and accion=="":
+		var sobre_ficha := false
+		for f in m.escena.fichas:
+			if m.centro(f).distance_to(e.position)<=m.radio(): sobre_ficha = true; break
+		if (not sobre_ficha or e.double_click) and preload("res://pueblo_lugares.gd").activar(m,e.position,true): return true
 	if e is InputEventMouseMotion:
 		if not e.button_mask & MOUSE_BUTTON_MASK_LEFT: return false
 		fin = e.position
@@ -169,6 +330,23 @@ func entrada(e: InputEvent) -> bool:
 	inicio = e.position
 	fin = inicio
 	if not Rect2(m.origen,m.dimensiones()).has_point(inicio): return true
+	if accion=="lugar_pos":
+		guardar_lugar_en((inicio-m.origen)/m.dimensiones())
+		return true
+	if accion=="lugar_elegir":
+		var sitios: Array = preload("res://pueblo_lugares.gd").lista(m)
+		for i in sitios.size():
+			var posicion: Vector2 = m.origen+Vector2(sitios[i].p[0],sitios[i].p[1])*m.dimensiones()
+			var ancho := ThemeDB.fallback_font.get_string_size(sitios[i].nombre,HORIZONTAL_ALIGNMENT_LEFT,-1,11).x+12
+			var etiqueta := Rect2(posicion+Vector2(-ancho*.5,12),Vector2(ancho,17))
+			if posicion.distance_to(inicio)<=14 or etiqueta.has_point(inicio):
+				lugares_lista.select(i+1)
+				cargar_lugar(i+1)
+				accion = ""
+				m.aviso.text = "Lugar seleccionado. Editá sus datos o elegí otra posición."
+				return true
+		m.aviso.text = "No hay un marcador en ese punto."
+		return true
 	if accion in ["crear","extremo","pegar"]:
 		var uv: Vector2 = (inicio-m.origen)/m.dimensiones()
 		if accion=="pegar": insertar(copia.duplicate(true),uv)
@@ -430,6 +608,7 @@ func colocar(uv: Vector2) -> void:
 
 func conexiones() -> Array:
 	var resultado := []
+	resultado.append_array(preload("res://pueblo_lugares.gd").rutas(m))
 	for id in m.datos.escenas:
 		for paso in m.datos.escenas[id].get("pasos",[]):
 			if id==m.datos.mapa or paso.destino==m.datos.mapa:
@@ -445,13 +624,17 @@ func refrescar_rutas() -> void:
 	for r in conexiones():
 		n+=1
 		var p: Dictionary = r.paso
-		var nombre: String = m.catalogo.maps.get(r.destino,{}).get("name","Mapa ausente")
+		var nombre: String = p.get("nombre",m.catalogo.maps.get(r.destino,{}).get("name","Mapa ausente"))
+		if r.get("fijo",false) and r.lado=="b": nombre = "Pueblo · mapa principal"
 		m.ui.ayuda(rutas,"%d · %s → %s"%[n,p.tipo,nombre])
 		var fila = m.ui.columnas(rutas,2)
 		var b: Button = m.boton(fila,"Viajar",viajar.bind(r.destino,p.b if r.lado=="a" else p.a))
 		m.expandir(b)
 		b.disabled = not disponible(r.destino) or p.get("bloqueada",false)
 		if p.get("bloqueada",false): b.tooltip_text = "Conexión bloqueada"
+		if r.get("fijo",false):
+			b.tooltip_text = "Seleccioná las fichas y viajá al destino"
+			continue
 		m.expandir(m.boton(fila,"Mover",reubicar.bind(r)))
 		m.expandir(m.boton(fila,"Desbloquear" if p.get("bloqueada",false) else "Bloquear",bloquear.bind(p)))
 		m.expandir(m.boton(fila,"Quitar",confirmar.bind(r)))
@@ -484,6 +667,7 @@ func dibujar(t: Control) -> void:
 		t.draw_rect(rect,m.VERDE,false,2)
 	var n := 0
 	for r in conexiones():
+		if r.get("fijo",false): continue
 		n+=1
 		var uv: Array = r.paso[r.lado]
 		var p: Vector2 = m.origen+Vector2(uv[0],uv[1])*m.dimensiones()

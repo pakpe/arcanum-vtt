@@ -33,6 +33,7 @@ var mensaje := Label.new()
 var vista := TextureRect.new()
 var usar: Button
 var quitar: Button
+var eliminar_mapa: Button
 var selector := FileDialog.new()
 var sonido := AudioStreamPlayer.new()
 var ilustracion: Texture2D
@@ -193,6 +194,7 @@ func construir(mesa) -> void:
 	usar = m.boton(fila,"Usar",activar)
 	m.expandir(usar)
 	quitar = m.boton(fila,"Archivar",archivar)
+	eliminar_mapa = m.boton(fila,"Eliminar definitivamente",pedir_eliminar_mapa)
 	m.boton(fila,"Detener audio",sonido.stop)
 	m.boton(fila,"Volver al mapa",limpiar_arte)
 	mensaje = m.ui.ayuda(v,"")
@@ -316,6 +318,13 @@ func refrescar(id_actual := "") -> void:
 	revisar_faltantes()
 	filtrar(id_actual)
 
+func ordenados(k: String) -> Array:
+	var ids: Array = m.catalogo[k].keys()
+	if k=="maps" and historia==INICIAL and ids.has("pueblo_cenital"):
+		ids.erase("pueblo_cenital")
+		ids.push_front("pueblo_cenital")
+	return ids
+
 func filtrar(id_actual := "") -> void:
 	var nombre := Etiquetas.normalizar(busqueda.text.strip_edges())
 	var requeridas := Etiquetas.separar(Etiquetas.normalizar(filtro_tags.text))
@@ -324,8 +333,8 @@ func filtrar(id_actual := "") -> void:
 	lista.clear()
 	vista.texture = null
 	var indice := 0
-	for id in m.catalogo[grupo]:
-		if not pertenece(grupo,id): continue
+	for id in ordenados(grupo):
+		if not pertenece(grupo,id,retirados.button_pressed): continue
 		if ocultos.has(id)!=retirados.button_pressed: continue
 		var item = m.catalogo[grupo][id]
 		if grupo=="actors" and not coincide(grupos,item): continue
@@ -350,6 +359,13 @@ func filtrar(id_actual := "") -> void:
 	if grupo in ["actors","maps"] and not retirados.button_pressed: quitar.text = "Quitar"
 	quitar.tooltip_text = "Mover a Archivados sin afectar partidas existentes" if not retirados.button_pressed else "Volver a mostrar en la biblioteca"
 	quitar.disabled = lista.item_count==0
+	if lista.item_count>0 and retirados.button_pressed:
+		var seleccionado: String = lista.get_item_metadata(indice)
+		if m.catalogo[grupo][seleccionado].get("compatibilidad",false):
+			quitar.disabled = true
+			quitar.tooltip_text = "Esta versión antigua se conserva para partidas anteriores y no se puede restaurar a la lista activa."
+	eliminar_mapa.visible = grupo=="maps" and retirados.button_pressed
+	eliminar_mapa.disabled = lista.item_count==0
 	categorias_audio.visible = grupo=="audio" and lista.item_count>0
 	mensaje.text = "Importá MP3, WAV u Ogg Vorbis." if grupo=="audio" else "Importá PNG, JPG o WebP de hasta 8192 px por lado."
 	if grupo=="actors": mensaje.text = "Creá o editá personajes sin colocarlos en el mapa. Quitar los mueve a Archivados."
@@ -362,6 +378,9 @@ func filtrar(id_actual := "") -> void:
 
 func previsualizar(i: int) -> void:
 	var id = lista.get_item_metadata(i)
+	if retirados.button_pressed:
+		quitar.disabled = m.catalogo[grupo][id].get("compatibilidad",false)
+		quitar.tooltip_text = "Esta versión antigua se conserva para partidas anteriores y no se puede restaurar a la lista activa." if quitar.disabled else "Volver a mostrar en la biblioteca"
 	vista.texture = m.iconos.get(id)
 	if grupo=="audio":
 		var categoria := categoria_audio(m.catalogo.audio[id])
@@ -398,6 +417,7 @@ func importar(paths: PackedStringArray) -> void:
 			if img==null: continue
 		var tmp := destino+".tmp"
 		if DirAccess.copy_absolute(ProjectSettings.globalize_path(path),ProjectSettings.globalize_path(tmp))!=OK or DirAccess.rename_absolute(tmp,destino)!=OK: continue
+		if grupo=="maps" and FileAccess.file_exists(destino+".eliminado"): DirAccess.remove_absolute(destino+".eliminado")
 		ultimo = registrar(grupo,destino,img)
 		if ultimo!="": total += 1
 	m.refrescar_slots()
@@ -422,6 +442,36 @@ func quitar_mapa(id: String) -> void:
 	if not pertenece("maps",id) or ocultos.has(id): return
 	cambiar_archivo("maps",id)
 	m.aviso.text = mensaje.text
+
+func pedir_eliminar_mapa() -> void:
+	if grupo!="maps" or not retirados.button_pressed or lista.get_selected_items().is_empty(): return
+	var id: String = lista.get_item_metadata(lista.get_selected_items()[0])
+	if not ocultos.has(id) or not pertenece("maps",id,true): return
+	m.preguntar("Eliminar definitivamente «%s» y sus archivos de esta historia?\n\nNo se puede deshacer. Las partidas que usen este mapa podrían dejar de abrirse hasta volver a vincularlo." % m.catalogo.maps[id].name,destruir_mapa.bind(id,historia),true)
+
+func destruir_mapa(id: String,nombre_historia: String) -> void:
+	if historia!=nombre_historia or not m.catalogo.maps.has(id) or not ocultos.has(id) or not pertenece("maps",id,true): return
+	var item: Dictionary = m.catalogo.maps[id]
+	var path: String = item.path
+	# Evita que los mapas incluidos se copien nuevamente al reiniciar.
+	var sello := FileAccess.open(path+".eliminado",FileAccess.WRITE)
+	if sello==null:
+		mensaje.text = "No se pudo preparar la eliminación del mapa."
+		return
+	sello.close()
+	if FileAccess.file_exists(path) and DirAccess.remove_absolute(path)!=OK:
+		DirAccess.remove_absolute(path+".eliminado")
+		mensaje.text = "No se pudo eliminar el archivo del mapa."
+		return
+	var fallo := false
+	for archivo in [path+".json",path+".archivado",base.path_join(historia).path_join(".miniaturas").path_join(item.uid+".bin")]:
+		if FileAccess.file_exists(archivo) and DirAccess.remove_absolute(archivo)!=OK: fallo = true
+	ocultos.erase(id)
+	m.catalogo.maps.erase(id)
+	m.iconos.erase(id)
+	m.poblar()
+	refrescar()
+	mensaje.text = "Mapa eliminado, pero no se pudieron borrar todos sus archivos auxiliares." if fallo else "Mapa eliminado definitivamente."
 
 func cambiar_archivo(tipo: String,id: String) -> void:
 	var path := marca(tipo,id)
@@ -483,8 +533,8 @@ func activar() -> void:
 				m.seleccionar(b.get_index())
 				break
 
-func pertenece(k: String,id: String) -> bool:
-	return not m.catalogo[k][id].get("compatibilidad",false) and m.catalogo[k][id].get("historia",INICIAL)==historia
+func pertenece(k: String,id: String,incluir_compatibilidad := false) -> bool:
+	return (incluir_compatibilidad or not m.catalogo[k][id].get("compatibilidad",false)) and m.catalogo[k][id].get("historia",INICIAL)==historia
 
 func buscar_historia(nombre: String) -> int:
 	for i in historias.item_count:
@@ -564,11 +614,12 @@ func instalar_inicial() -> void:
 				var archivo: String = a.path if k=="maps" else a.icon
 				origenes[k+"/"+archivo] = id
 				var path := dir.path_join(archivo)
+				if k=="maps" and FileAccess.file_exists(path+".eliminado"): continue
 				if not FileAccess.file_exists(path):
 					var textura: Texture2D = load("res://assets/"+archivo)
 					var img := textura.get_image()
 					if img.is_compressed(): img.decompress()
-					var err := img.save_png(path) if k=="actors" else img.save_jpg(path,0.97)
+					var err := img.save_png(path) if path.get_extension().to_lower()=="png" else img.save_jpg(path,0.97)
 					if err!=OK: incidencias += 1
 				if k=="maps" and not FileAccess.file_exists(path+".json"):
 					if not Paquete.escribir_json(path+".json",{"name":a.name}): incidencias += 1

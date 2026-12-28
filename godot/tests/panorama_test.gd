@@ -12,10 +12,12 @@ func probar() -> void:
 	root.add_child(m)
 	for i in 5: await process_frame
 	var b = m.biblioteca
+	assert(m.abrir("bf78a34e8994df52"))
 	var poblado = m.datos.mapa
 	var visibles := 0
 	var antiguas := 0
 	for id in m.catalogo.maps:
+		if id=="pueblo_cenital": continue
 		if not b.pertenece("maps",id): continue
 		if m.catalogo.maps[id].has("panoramica"): antiguas += 1
 		assert(m.abrir(id))
@@ -29,7 +31,7 @@ func probar() -> void:
 	assert(visibles==18,str(visibles))
 	if args.size()>1: assert(antiguas==18,str(antiguas))
 	m.cambiar_tab("maps")
-	assert(m.ui.filas.get_child_count()==18)
+	assert(m.ui.filas.get_child_count()==19)
 	var n = load("res://niebla.gd").new()
 	n.cargar(Vector2(1920,1920),"")
 	n.cubrir(false)

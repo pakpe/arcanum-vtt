@@ -20,6 +20,7 @@ func probar() -> void:
 	m.biblioteca.base = directorio_temporal
 	root.add_child(m)
 	for i in 5: await process_frame
+	assert(m.abrir("bf78a34e8994df52"))
 	var v = m.viajes
 	var origen = m.datos.mapa
 	m.config.iman = false
@@ -39,6 +40,8 @@ func probar() -> void:
 	var hoja = m.escena.fichas[0].hoja.duplicate(true)
 	m.ui.botones.grupo.pressed.emit()
 	assert(v.visible and v.destinos.item_count>0)
+	for i in v.destinos.item_count:
+		if v.destinos.get_item_metadata(i)=="f95a185767d137b2": v.destinos.select(i)
 	clic(m.origen+m.dimensiones()*Vector2(0.1,0.2),true)
 	clic(m.origen+m.dimensiones()*Vector2(0.8,0.6),false)
 	assert(v.indices==[0,1,2])

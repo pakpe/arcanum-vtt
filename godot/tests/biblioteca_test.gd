@@ -17,7 +17,7 @@ func probar() -> void:
 	for i in 5: await process_frame
 	var b = m.biblioteca
 	assert(b.plantillas.size()==18 and b.incidencias==0)
-	assert(m.catalogo.maps.size()==34 and m.catalogo.arte.size()==6)
+	assert(m.catalogo.maps.size()==35 and m.catalogo.arte.size()==6)
 	assert(m.catalogo.maps[m.datos.mapa].path.begins_with(dir))
 	var ruta := dir+"/Prueba.png"
 	var img := Image.create_empty(800,600,false,Image.FORMAT_RGB8)

@@ -1,5 +1,10 @@
 {
     "maps": {
+        "pueblo_cenital": {
+            "name": "Pueblo · mapa principal",
+            "path": "pueblo_cenital.png",
+            "icon": "pueblo_cenital.png"
+        },
         "32d9876ab2c8c52b": {
             "name": "01 Posada Sanguinea",
             "path": "map_32d9876ab2c8c52b.jpg",

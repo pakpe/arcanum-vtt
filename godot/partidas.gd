@@ -39,6 +39,10 @@ func convertir(d: Dictionary, guardar_en_disco: bool) -> Dictionary:
 		for paso in e.get("pasos",[]):
 			if not claves.maps.has(paso.destino): return {}
 			paso.destino = claves.maps[paso.destino]
+		for lugar in e.get("lugares",[]):
+			if lugar.destino=="": continue
+			if not claves.maps.has(lugar.destino): return {}
+			lugar.destino = claves.maps[lugar.destino]
 		copia.escenas[claves.maps[id]] = e
 	return copia
 
@@ -161,6 +165,11 @@ func faltante(path: String,registro: Dictionary) -> Dictionary:
 		var n: String = indice.maps[mapa]
 		if not FileAccess.file_exists(dir.path_join("Mapas").path_join(n)):
 			return {"nombre":d.get("nombre",""),"recurso":["maps",n]}
+		for lugar in d.escenas[mapa].get("lugares",[]):
+			if lugar.destino=="": continue
+			var archivo: String = indice.maps[lugar.destino]
+			if not FileAccess.file_exists(dir.path_join("Mapas").path_join(archivo)):
+				return {"nombre":d.get("nombre",""),"recurso":["maps",archivo]}
 		for f in d.escenas[mapa].fichas:
 			n = indice.actors[f.id]
 			if not FileAccess.file_exists(dir.path_join("Personajes").path_join(n)):

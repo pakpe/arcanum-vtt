@@ -238,7 +238,7 @@ func interfaz() -> void:
 	marcas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	marcas.draw.connect(dibujar_marcas)
 	tablero.gui_input.connect(entrada)
-	tablero.set_drag_forwarding(Callable(),puede_soltar_luz,soltar_luz)
+	tablero.set_drag_forwarding(Callable(),puede_soltar_recurso,soltar_recurso)
 	crear_editor_luz()
 	tablero.resized.connect(redimensionar_tablero)
 	filtro.placeholder_text = "Buscar por nombre…"
@@ -372,10 +372,13 @@ func cancelar() -> void:
 	ui.indicar(modo)
 	ui.seleccion()
 	aviso.text = "Rueda para zoom   ·   Botón derecho para desplazar"
+	if datos.get("mapa","")=="pueblo_cenital": aviso.text += "   ·   Clic en un marcador para abrir su mapa"
 	ui.info()
 
 func nueva() -> void:
 	var vacia := {"version":1, "escenas":{}}
+	if catalogo.maps.has("pueblo_cenital") and biblioteca.pertenece("maps","pueblo_cenital") and not biblioteca.ocultos.has("pueblo_cenital"):
+		if abrir("pueblo_cenital",vacia): return
 	for id in catalogo.maps:
 		if catalogo.maps[id].path.get_file() == "poblado.jpg" and biblioteca.pertenece("maps",id) and not biblioteca.ocultos.has(id):
 			abrir(id,vacia)
@@ -433,12 +436,17 @@ func abrir(id: String, partida := {}) -> bool:
 			f.hoja = plantilla.get("hoja_anterior",hoja.bases[f.id]).duplicate(true)
 	combate.conectar(escena,catalogo.actors)
 	mapa = textura
+	capas.cargar_agua()
 	if not escena.has("luz"): escena.luz = Luz.inicial()
 	luz.datos = escena.luz
 	luz.tam = mapa.get_size()
 	niebla.cargar(mapa.get_size(),escena.get("niebla",""))
 	if not escena.has("cuadricula"):
 		escena.cuadricula = Cuadricula.inicial(ancho_referencia(),anterior)
+		if id=="pueblo_cenital" and not anterior:
+			escena.cuadricula.paso = maxf(8.0,mapa.get_width()/144.0)
+	if id=="pueblo_cenital" and escena.cuadricula.get("opacidad",35)==35:
+		escena.cuadricula.opacidad = 7
 	config = escena.cuadricula
 	posiciones_niebla.clear()
 	revelar_niebla_jugadores()
@@ -674,6 +682,11 @@ func entrada(event: InputEvent) -> void:
 				return
 			if not event.pressed: return
 			filtro.release_focus()
+			var sobre_ficha := false
+			if capas.activa("Fichas"):
+				for f in escena.fichas:
+					if centro(f).distance_to(pos)<=radio(): sobre_ficha = true; break
+			if (not sobre_ficha or event.double_click) and pendiente=="" and not botin.colocar and preload("res://pueblo_lugares.gd").activar(self,pos,false): return
 			if capas.activa("Objetos") and event.double_click and pendiente=="" and not botin.colocar and efectos.interactuar(pos): return
 			if botin.colocar:
 				botin.colocar_en(pos)
@@ -792,6 +805,7 @@ func dibujar_capas(t: Control,base: Vector2,escala: float,r: float,publico: bool
 	var tam := mapa.get_size()*escala
 	if capas.activa("Fondo"):
 		t.draw_texture_rect(mapa,Rect2(base,tam),false)
+		capas.dibujar_agua(t,base,escala)
 		capas.dibujar(t,base,escala,publico,"Fondo")
 	else: t.draw_rect(Rect2(base,tam),TINTA)
 	efectos.areas.dibujar(t,base,tam,publico)
@@ -801,6 +815,7 @@ func dibujar_capas(t: Control,base: Vector2,escala: float,r: float,publico: bool
 		dibujar_cofres(t,base,escala,publico)
 	if escena.rejilla and (publico or not calibrando):
 		Cuadricula.lineas(t,base,tam,escala,config)
+	preload("res://pueblo_lugares.gd").dibujar(self,t,base,escala,publico)
 	if capas.activa("Fichas"): dibujar_fichas(t,base,escala,r,publico)
 	capas.dibujar(t,base,escala,publico,"Superior")
 
@@ -823,8 +838,10 @@ func dibujar_elementos_publicos(t: Control) -> void:
 	var vista := proyeccion.vista(t.size)
 	var escala := vista.size.x/mapa.get_size().x
 	var r: float = config.paso*escala*0.43 if config.iman else minf(vista.size.x,vista.size.y)*0.055
+	if capas.activa("Fondo"): capas.dibujar_agua(t,vista.position,escala)
 	if capas.activa("Fondo"): capas.dibujar(t,vista.position,escala,true,"Fondo")
 	efectos.areas.dibujar(t,vista.position,vista.size,true)
+	preload("res://pueblo_lugares.gd").dibujar(self,t,vista.position,escala,true)
 	if capas.activa("Objetos"):
 		capas.dibujar(t,vista.position,escala,true,"Objetos")
 		efectos.dibujar_puertas(t,vista.position,escala,true)
@@ -1214,6 +1231,9 @@ func editar(valor: Variant, k: String) -> void:
 func restablecer() -> void:
 	mostrar_ajustes(true)
 	config = Cuadricula.inicial(ancho_referencia(),false)
+	if datos.mapa=="pueblo_cenital":
+		config.paso = maxf(8.0,mapa.get_width()/144.0)
+		config.opacidad = 7
 	escena.cuadricula = config
 	escena.rejilla = true
 	grid.set_pressed_no_signal(true)
@@ -1674,6 +1694,13 @@ func datos_arrastre_luz(_pos: Vector2,i: int,b: Button) -> Variant:
 	vista.add_theme_stylebox_override("normal",ui.caja(Color("191d2d"),Luz.COLORES[i],8,8))
 	b.set_drag_preview(vista)
 	return {"arcanum_luz":get_instance_id(),"tipo":i}
+
+func puede_soltar_recurso(pos: Vector2,datos: Variant) -> bool:
+	return puede_soltar_luz(pos,datos) or capas.puede_soltar(pos,datos)
+
+func soltar_recurso(pos: Vector2,datos: Variant) -> void:
+	if capas.puede_soltar(pos,datos): capas.soltar(pos,datos)
+	elif puede_soltar_luz(pos,datos): soltar_luz(pos,datos)
 
 func puede_soltar_luz(pos: Vector2,datos: Variant) -> bool:
 	return panel_luz.visible and datos is Dictionary and datos.get("arcanum_luz")==get_instance_id() and datos.get("tipo") is int and datos.tipo>=0 and datos.tipo<Luz.TIPOS.size() and Rect2(origen,dimensiones()).has_point(pos) and luz.datos.luces.size()<Luz.MAX_LUCES

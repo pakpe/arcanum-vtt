@@ -3,6 +3,24 @@ extends RefCounted
 const TIPOS := ["Roble milenario","Arbusto frondoso","Mesa de roble","Silla de madera","Niebla mística"]
 const ICONOS := ["arbol_antiguo","arbusto","mesa","silla","niebla_mistica"]
 const TAM := [2.7,1.25,1.8,0.78,3.5]
+const TABERNA := ["Mesa redonda", "Mesa cuadrada", "Mesa larga", "Taburete", "Silla de taberna", "Barril grande", "Barril pequeño", "Caja de madera", "Vela", "Jarra", "Botella", "Plato", "Chimenea", "Alfombra", "Barra", "Alambique"]
+const TAM_TABERNA := [2.2,2.0,2.8,.8,.8,1.1,.8,1.0,.45,.45,.45,.45,2.0,2.4,3.0,2.0]
+const NATURALEZA := ["Roble frondoso", "Árbol de copa ancha", "Árbol de copa abierta", "Árbol otoñal", "Árbol seco", "Tronco caído", "Tocón", "Arbusto denso", "Arbusto bajo", "Arbusto florido", "Pino", "Roca con musgo", "Grupo de rocas", "Muro de piedra", "Muro de madera", "Puerta de madera"]
+const PUERTO := ["Tablones", "Maderas apiladas", "Tramo de muelle", "Plataforma de muelle", "Bote de remos", "Bote de pesca", "Barco de vela", "Red de pesca", "Ancla", "Cuerda enrollada", "Bolardo", "Carreta", "Pozo de piedra", "Cama", "Estantería", "Puerta doble"]
+const TAM_NATURALEZA := [2.8,3.5,2.4,2.6,2.7,1.8,1.0,1.6,1.0,1.2,2.4,1.2,1.7,2.0,2.0,1.1]
+const TAM_PUERTO := [1.5,1.5,2.1,2.1,2.1,2.4,4.5,1.5,1.0,.9,.9,1.8,1.8,1.8,1.5,1.6]
+
+static func nombre(tipo: int) -> String:
+	if tipo<5: return TIPOS[tipo]
+	if tipo<22: return TABERNA[tipo-6]
+	if tipo<38: return NATURALEZA[tipo-22]
+	return PUERTO[tipo-38]
+
+static func tamano(tipo: int) -> float:
+	if tipo<5: return TAM[tipo]
+	if tipo<22: return TAM_TABERNA[tipo-6]
+	if tipo<38: return TAM_NATURALEZA[tipo-22]
+	return TAM_PUERTO[tipo-38]
 const BORDE := Color("301f18")
 
 static func tabla(t: Control,rect: Rect2,tono: Color,semilla: int) -> void:

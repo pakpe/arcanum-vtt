@@ -189,7 +189,7 @@ func icono_contexto(b: Button) -> String:
 	return "actors"
 
 func decorar_boton(nodo: Node) -> void:
-	if not is_instance_valid(nodo) or not nodo is Button or nodo is OptionButton or nodo is CheckBox or nodo is CheckButton: return
+	if not is_instance_valid(lateral) or not is_instance_valid(nodo) or not nodo is Button or nodo is OptionButton or nodo is CheckBox or nodo is CheckButton: return
 	var b := nodo as Button
 	if not lateral.is_ancestor_of(b) or b.text.strip_edges().is_empty(): return
 	if b.icon!=null and (not b.has_meta("icono_automatico") or b.get_meta("icono_automatico")!=b.icon): return
@@ -665,7 +665,7 @@ func biblioteca() -> void:
 		n.queue_free()
 	lista.scroll_vertical = 0
 	var actores: bool = m.modo=="actors"
-	for id in m.catalogo[m.modo]:
+	for id in m.biblioteca.ordenados(m.modo):
 		if m.biblioteca.ocultos.has(id) or not m.biblioteca.pertenece(m.modo,id): continue
 		var item: Dictionary = m.catalogo[m.modo][id]
 		if actores and not m.biblioteca.coincide(grupos,item): continue
