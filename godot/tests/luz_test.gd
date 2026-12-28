@@ -63,8 +63,13 @@ func probar() -> void:
 		img.save_png("res://.godot/visor_luz.png")
 		root.get_texture().get_image().save_png("res://.godot/master_luz.png")
 		prueba(img.get_pixel(492,275).v>0.1,"antorcha visible")
-		prueba(img.get_pixel(605,275).v<0.01,"sin filtraciones tras muro")
-		prueba(img.get_pixel(250,55).v<0.01,"oscuridad fuera de alcance")
+		m.luz.datos.activa = false
+		m.marcar()
+		var fondo: Image = await cuadro()
+		prueba(img.get_pixel(605,275)==fondo.get_pixel(605,275),"sin filtraciones tras muro")
+		prueba(img.get_pixel(250,55)==fondo.get_pixel(250,55),"fondo atenuado fuera de alcance")
+		m.luz.datos.activa = true
+		m.marcar()
 		m.pausa.button_pressed = true
 		img = await cuadro()
 		prueba(img.get_pixel(492,275).v<0.01,"proyección pausada")

@@ -38,7 +38,7 @@ func probar() -> void:
 	m.campos_luz.activa.button_pressed = true
 	clic(Vector2(1000,880))
 	clic(Vector2(1000,880),false)
-	assert(l.visible(tras) and m.visible_en_visor(m.escena.fichas[1]))
+	assert(l.visible(tras) and not m.visible_en_visor(m.escena.fichas[1]))
 	m.ui.botones.efectos.pressed.emit()
 	assert(fx.visible and m.ui.activo=="efectos" and not m.panel_luz.visible)
 	fx.nueva_puerta()

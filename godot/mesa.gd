@@ -41,8 +41,17 @@ var fin_muro := Vector2.ZERO
 var accion_luz := preload("res://botones_opcion.gd").new()
 var quitar_luz: Button
 var estado_luz := Label.new()
+var editor_luz := PanelContainer.new()
+var radio_directo := HSlider.new()
+var intensidad_directa := HSlider.new()
+var rotulo_radio := Label.new()
+var rotulo_intensidad := Label.new()
+var actualizando_editor_luz := false
+var luz_pulsada := -1
+var omitir_seleccion_luz := -1
 
 var niebla := preload("res://niebla.gd").new()
+var posiciones_niebla: Array = []
 var panel_niebla := VBoxContainer.new()
 var mercado := preload("res://mercado.gd").new()
 var eventos := preload("res://eventos.gd").new()
@@ -129,6 +138,8 @@ func _process(delta: float) -> void:
 	efectos.animar(delta)
 	auto_guardado.avanzar(delta)
 	if mapa!=null: eventos.observar()
+	if mapa!=null and revelar_niebla_jugadores(): actualizar()
+	ubicar_editor_luz()
 
 func ajustar_ventana() -> void:
 	var ventana_principal := get_window()
@@ -184,6 +195,7 @@ func _notification(what: int) -> void:
 		tablero.queue_redraw()
 		arrastre = false
 		midiendo = false
+		luz_pulsada = -1
 
 func estilo(color: Color) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -227,6 +239,7 @@ func interfaz() -> void:
 	marcas.draw.connect(dibujar_marcas)
 	tablero.gui_input.connect(entrada)
 	tablero.set_drag_forwarding(Callable(),puede_soltar_luz,soltar_luz)
+	crear_editor_luz()
 	tablero.resized.connect(redimensionar_tablero)
 	filtro.placeholder_text = "Buscar por nombre…"
 	filtro.clear_button_enabled = true
@@ -343,6 +356,8 @@ func cancelar() -> void:
 	moviendo_luz = false
 	trazar_muro = false
 	fuente = -1
+	luz_pulsada = -1
+	editor_luz.hide()
 	marcas.queue_redraw()
 	niebla.descartar()
 	editando = false
@@ -425,6 +440,8 @@ func abrir(id: String, partida := {}) -> bool:
 	if not escena.has("cuadricula"):
 		escena.cuadricula = Cuadricula.inicial(ancho_referencia(),anterior)
 	config = escena.cuadricula
+	posiciones_niebla.clear()
+	revelar_niebla_jugadores()
 	sincronizar()
 	elegido = -1
 	grid.set_pressed_no_signal(escena.rejilla)
@@ -470,7 +487,32 @@ func dimensiones() -> Vector2:
 
 func marcar() -> void:
 	cambios = true
+	revelar_niebla_jugadores()
 	actualizar()
+
+func revelar_niebla_jugadores() -> bool:
+	if niebla.borrador != null: return false
+	var nuevas := []
+	var recorridos := []
+	for f in escena.fichas:
+		if f.get("tipo",catalogo.actors[f.id].type)!="PC": continue
+		var punto := posicion(f)
+		var previo := punto
+		var encontrado := false
+		for entrada in posiciones_niebla:
+			if is_same(entrada.ficha,f):
+				previo = entrada.punto
+				encontrado = true
+				break
+		if not encontrado or not previo.is_equal_approx(punto):
+			recorridos.append([previo,punto])
+		nuevas.append({"ficha":f,"punto":punto})
+	posiciones_niebla = nuevas
+	if not niebla.revelar_recorridos(recorridos,config.paso,Cuadricula.origen(config)): return false
+	escena.niebla = niebla.estado
+	if btn_deshacer != null: btn_deshacer.disabled = niebla.historial.is_empty()
+	cambios = true
+	return true
 
 func actualizar() -> void:
 	for ficha in escena.fichas: combate.preparar(ficha)
@@ -576,7 +618,7 @@ func factor() -> float:
 func dibujar_cofres(lienzo: Control,base: Vector2,escala: float,publico: bool) -> void:
 	for c in escena.get("cofres",[]):
 		var pos := posicion(c)
-		if publico and niebla.oculta(pos) and not luz.visible(pos): continue
+		if publico and niebla.oculta(pos): continue
 		var p := base+pos*escala
 		var r := clampf(radio()*0.7,12,32) if not publico else 16.0
 		efectos.dibujar(lienzo,c,p,r,publico)
@@ -689,6 +731,16 @@ func interaccion_en_curso() -> bool:
 	return arrastre or midiendo or edicion.ocupado() or eventos.dibujando or (viajes.visible and viajes.accion in ["arrastre","marco"])
 
 func _input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and not e.pressed and luz_pulsada>=0:
+		var tipo := luz_pulsada
+		luz_pulsada = -1
+		if not get_viewport().gui_is_dragging():
+			var posicion: Vector2 = tablero.get_global_transform_with_canvas().affine_inverse()*e.position
+			var datos := {"arcanum_luz":get_instance_id(),"tipo":tipo}
+			if puede_soltar_luz(posicion,datos):
+				soltar_luz(posicion,datos)
+				omitir_seleccion_luz = tipo
+				limpiar_seleccion_luz.call_deferred()
 	if atajos.visible or buscador.visible or confirmar.visible or dialogo_nombre.visible: return
 	if interaccion_en_curso(): return
 	if e is InputEventKey and atajos.coincide("pantalla",e):
@@ -752,6 +804,35 @@ func dibujar_capas(t: Control,base: Vector2,escala: float,r: float,publico: bool
 	if capas.activa("Fichas"): dibujar_fichas(t,base,escala,r,publico)
 	capas.dibujar(t,base,escala,publico,"Superior")
 
+# Los elementos públicos se dibujan después de iluminar el fondo y se recortan
+# por píxel con la misma máscara de niebla que usa el mapa.
+func crear_elementos_publicos(destino: Control) -> void:
+	var elementos := Control.new()
+	elementos.name = "ElementosPublicos"
+	elementos.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	elementos.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://niebla_elementos.gdshader")
+	elementos.material = material
+	destino.add_child(elementos)
+	elementos.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	elementos.draw.connect(dibujar_elementos_publicos.bind(elementos))
+
+func dibujar_elementos_publicos(t: Control) -> void:
+	if pausa.button_pressed or mapa==null or biblioteca.ilustracion!=null or cronicas.publico!="": return
+	var vista := proyeccion.vista(t.size)
+	var escala := vista.size.x/mapa.get_size().x
+	var r: float = config.paso*escala*0.43 if config.iman else minf(vista.size.x,vista.size.y)*0.055
+	if capas.activa("Fondo"): capas.dibujar(t,vista.position,escala,true,"Fondo")
+	efectos.areas.dibujar(t,vista.position,vista.size,true)
+	if capas.activa("Objetos"):
+		capas.dibujar(t,vista.position,escala,true,"Objetos")
+		efectos.dibujar_puertas(t,vista.position,escala,true)
+		dibujar_cofres(t,vista.position,escala,true)
+	if capas.activa("Fichas"): dibujar_fichas(t,vista.position,escala,r,true)
+	capas.dibujar(t,vista.position,escala,true,"Superior")
+	magia.fx.dibujar(t,vista.position,escala,true)
+
 func dibujar() -> void:
 	if mapa == null: return
 	var tam := dimensiones()
@@ -783,7 +864,7 @@ func visible_en_visor(f: Dictionary) -> bool:
 	if f.get("oculto_dm",false): return false
 	if not capas.activa("Fichas"): return false
 	var pos := posicion(f)
-	return not E.tiene(f,"invisible") and (not niebla.oculta(pos) or luz.visible(pos))
+	return not E.tiene(f,"invisible") and not niebla.oculta(pos)
 
 func dibujar_fichas(lienzo: Control, base: Vector2, escala: float, r: float, publico: bool) -> void:
 	for i in escena.fichas.size():
@@ -1337,6 +1418,7 @@ func alternar_visor() -> void:
 	ventana.add_child(pantalla)
 	pantalla.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	capa_publica = Luz.capa_en(pantalla)
+	crear_elementos_publicos(pantalla)
 	dado.conectar_visor(pantalla)
 	pantalla.draw.connect(dibujar_publico)
 	pantalla.resized.connect(proyeccion.actualizar)
@@ -1350,26 +1432,32 @@ func dibujar_publico() -> void:
 	pintar_visor(pantalla,capa_publica)
 
 func pintar_visor(destino: Control,capa: TextureRect) -> void:
+	var elementos := destino.get_node_or_null("ElementosPublicos") as Control
 	destino.draw_rect(Rect2(Vector2.ZERO,destino.size),Color.BLACK)
 	if pausa.button_pressed or mapa==null:
 		capa.hide()
+		if elementos: elementos.hide()
 		return
 	if biblioteca.ilustracion!=null or cronicas.publico!="":
 		capa.hide()
+		if elementos: elementos.hide()
 		cronicas.dibujar(destino,biblioteca.ilustracion)
 		return
 	var vista := proyeccion.vista(destino.size)
 	var escala := vista.size.x/mapa.get_size().x
 	var tam := vista.size
 	var base := vista.position
-	var r: float = config.paso*escala*0.43 if config.iman else minf(tam.x,tam.y)*0.055
-	dibujar_capas(destino,base,escala,r,true)
-	magia.fx.dibujar(destino,base,escala,true)
-	if luz.datos.activa:
-		luz.preparar(capa,niebla.textura,base,tam,1.0)
-	else:
-		capa.hide()
-		destino.draw_texture_rect(niebla.textura,Rect2(base,tam),false)
+	if capas.activa("Fondo"): destino.draw_texture_rect(mapa,Rect2(base,tam),false)
+	else: destino.draw_rect(Rect2(base,tam),TINTA)
+	if escena.rejilla: Cuadricula.lineas(destino,base,tam,escala,config)
+	luz.preparar(capa,niebla.textura,base,tam,1.0,mapa,capas.activa("Fondo"))
+	if elementos:
+		var material := elementos.material as ShaderMaterial
+		material.set_shader_parameter("niebla",niebla.textura)
+		material.set_shader_parameter("origen",base)
+		material.set_shader_parameter("medida",tam)
+		elementos.show()
+		elementos.queue_redraw()
 	# Recortar el grosor de la cuadrícula y los retratos en los márgenes.
 	for eje in 2:
 		var banda := destino.size
@@ -1413,6 +1501,7 @@ func crear_luces() -> void:
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		b.add_theme_color_override("icon_normal_color",Luz.COLORES[i])
+		b.button_down.connect(func(): luz_pulsada = i)
 		b.set_drag_forwarding(datos_arrastre_luz.bind(i,b),Callable(),Callable())
 	ajustar_paleta_luces.call_deferred()
 	ui.ayuda(panel_luz,"Arrastrá una luz al mapa. Para moverla, arrastrala en el tablero; seleccionala para ajustar o quitarla.")
@@ -1461,6 +1550,58 @@ func crear_luces() -> void:
 	var volver = boton(acciones_luz,"Volver",cancelar)
 	volver.tooltip_text = "Volver a la mesa"
 	expandir(volver)
+
+func crear_editor_luz() -> void:
+	tablero.add_child(editor_luz)
+	editor_luz.hide()
+	editor_luz.custom_minimum_size = Vector2(178,0)
+	editor_luz.add_theme_stylebox_override("panel",ui.caja(Color("181d30f2"),Color("947552"),8,8))
+	var contenido := VBoxContainer.new()
+	contenido.add_theme_constant_override("separation",3)
+	editor_luz.add_child(contenido)
+	rotulo_radio.add_theme_color_override("font_color",ORO)
+	contenido.add_child(rotulo_radio)
+	radio_directo.min_value = 0.5
+	radio_directo.max_value = 20.0
+	radio_directo.step = 0.5
+	radio_directo.custom_minimum_size.x = 160
+	radio_directo.tooltip_text = "Radio de la luz en casillas"
+	contenido.add_child(radio_directo)
+	rotulo_intensidad.add_theme_color_override("font_color",ORO)
+	contenido.add_child(rotulo_intensidad)
+	intensidad_directa.min_value = 10
+	intensidad_directa.max_value = 200
+	intensidad_directa.step = 5
+	intensidad_directa.tooltip_text = "Intensidad de la luz"
+	contenido.add_child(intensidad_directa)
+	radio_directo.value_changed.connect(func(valor):
+		if not actualizando_editor_luz and fuente>=0: campos_luz.radio.value = valor)
+	intensidad_directa.value_changed.connect(func(valor):
+		if not actualizando_editor_luz and fuente>=0: campos_luz.potencia.value = valor)
+
+func ubicar_editor_luz() -> void:
+	if not editor_luz.visible or fuente<0 or fuente>=luz.datos.luces.size(): return
+	var punto: Vector2 = origen+luz.punto(luz.datos.luces[fuente])*factor()
+	var tam := editor_luz.size
+	var destino := punto+Vector2(18,-tam.y/2.0)
+	if destino.x+tam.x>tablero.size.x: destino.x = punto.x-tam.x-18
+	destino.x = clampf(destino.x,0,maxf(0,tablero.size.x-tam.x))
+	destino.y = clampf(destino.y,0,maxf(0,tablero.size.y-tam.y))
+	editor_luz.position = destino
+
+func sincronizar_editor_luz() -> void:
+	if fuente<0 or fuente>=luz.datos.luces.size() or not panel_luz.visible:
+		editor_luz.hide()
+		return
+	var l: Dictionary = luz.datos.luces[fuente]
+	actualizando_editor_luz = true
+	radio_directo.set_value_no_signal(l.radio)
+	intensidad_directa.set_value_no_signal(l.potencia)
+	rotulo_radio.text = "Radio · %.1f casillas"%float(l.radio)
+	rotulo_intensidad.text = "Intensidad · %d %%"%int(l.potencia)
+	actualizando_editor_luz = false
+	editor_luz.show()
+	ubicar_editor_luz()
 
 func ejecutar_evento_luces() -> void:
 	var evento = escena.get("evento_luces",{})
@@ -1516,10 +1657,14 @@ func ajustar_paleta_luces() -> void:
 		if b is Button and not is_equal_approx(b.custom_minimum_size.y,lado): b.custom_minimum_size.y = lado
 
 func elegir_tipo_luz(i: int) -> void:
+	if omitir_seleccion_luz==i: return
 	if accion_luz.selected!=0: accion_luz.select(0)
 	seleccionar_luz(-1)
 	tipo_luz.select(i)
 	aviso.text = "Arrastrá %s al mapa"%Luz.TIPOS[i]
+
+func limpiar_seleccion_luz() -> void:
+	omitir_seleccion_luz = -1
 
 func datos_arrastre_luz(_pos: Vector2,i: int,b: Button) -> Variant:
 	if not panel_luz.visible or i<0 or i>=Luz.TIPOS.size(): return null
@@ -1534,6 +1679,7 @@ func puede_soltar_luz(pos: Vector2,datos: Variant) -> bool:
 	return panel_luz.visible and datos is Dictionary and datos.get("arcanum_luz")==get_instance_id() and datos.get("tipo") is int and datos.tipo>=0 and datos.tipo<Luz.TIPOS.size() and Rect2(origen,dimensiones()).has_point(pos) and luz.datos.luces.size()<Luz.MAX_LUCES
 
 func soltar_luz(pos: Vector2,datos: Variant) -> void:
+	luz_pulsada = -1
 	if not puede_soltar_luz(pos,datos): return
 	var uv: Vector2 = (pos-origen)/dimensiones()
 	accion_luz.select(0)
@@ -1554,6 +1700,7 @@ func seleccionar_luz(i: int) -> void:
 		campos_luz.potencia.set_value_no_signal(l.potencia)
 		campos_luz.encendida.set_pressed_no_signal(l.encendida)
 	estado_luz.text = "%d luces   ·   %d muros   ·   %d PJ" % [luz.datos.luces.size(),luz.datos.muros.size(),luz.ojos.size()]
+	sincronizar_editor_luz()
 	marcas.queue_redraw()
 
 func editar_luz(v: Variant, k: String) -> void:
@@ -1567,6 +1714,7 @@ func editar_luz(v: Variant, k: String) -> void:
 	if k=="activa":
 		aviso.text = "Visión compartida de los PJ   ·   Clic para colocar luces" if v else "Solo niebla manual"
 	marcar()
+	if k in ["radio","potencia","encendida","tipo"]: sincronizar_editor_luz()
 
 func borrar_luz() -> void:
 	if fuente<0: return

@@ -301,7 +301,7 @@ func dibujar(t: Control,base: Vector2,escala: float,publico: bool,k: String) -> 
 	for o in objetos():
 		if o.capa!=k or o.tipo==5: continue
 		var pos := posicion(o)
-		if publico and m.niebla.oculta(pos) and not m.luz.visible(pos): continue
+		if publico and m.niebla.oculta(pos): continue
 		var p := base+pos*escala
 		var lado: float = o.tam*m.config.paso*escala
 		var imagen: Texture2D = m.efectos.animaciones.textura(5) if o.tipo==4 else texturas.get(int(o.tipo))

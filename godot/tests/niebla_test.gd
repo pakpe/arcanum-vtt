@@ -34,6 +34,9 @@ func probar() -> void:
 		mesa.seleccionar(2)
 		pulsar(p,true)
 		pulsar(p,false)
+		# Esta prueba comprueba la edición manual, sin revelado automático de PJ.
+		mesa.escena.fichas[-1].tipo = "NPC"
+	mesa.todo_niebla(true)
 	mesa.abrir_niebla()
 	mesa.forma.get_child(1).pressed.emit()
 	pulsar(Vector2(1240,1320),true)
@@ -62,14 +65,13 @@ func probar() -> void:
 		root.get_texture().get_image().save_png("res://.godot/master.png")
 		var vista: Image = mesa.ventana.get_texture().get_image()
 		vista.save_png("res://.godot/jugadores.png")
-		comprobar(vista.get_pixel(655,475).v < 0.02,"ficha y mapa ocultos")
+		comprobar(vista.get_pixel(655,475).v > 0.02,"fondo atenuado visible bajo la niebla")
 		comprobar(vista.get_pixel(455,275).v > 0.02,"zona visible")
 		mesa.todo_niebla(true)
-		await process_frame
+		for i in 5: await process_frame
 		await RenderingServer.frame_post_draw
 		var negra: Image = mesa.ventana.get_texture().get_image()
-		negra.convert(Image.FORMAT_RGB8)
-		comprobar(negra.get_data().count(0)==negra.get_data_size(),"pantalla cubierta sin bordes")
+		comprobar(negra.get_pixel(250,275).v < vista.get_pixel(250,275).v,"el mapa cubierto queda atenuado")
 		mesa.deshacer_niebla()
 		await process_frame
 		await RenderingServer.frame_post_draw

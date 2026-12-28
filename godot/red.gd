@@ -242,6 +242,7 @@ func capturar() -> void:
 		lienzo.add_child(superficie)
 		superficie.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		mascara = preload("res://iluminacion.gd").capa_en(superficie)
+		m.crear_elementos_publicos(superficie)
 		superficie.draw.connect(m.pintar_visor.bind(superficie,mascara))
 		dado = Control.new()
 		superficie.add_child(dado)

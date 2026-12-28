@@ -298,7 +298,7 @@ func dibujar_puertas(t: Control,base: Vector2,escala: float,publico: bool) -> vo
 	for p in puertas():
 		var ab := extremos(p)
 		var centro := (ab[0]+ab[1])*0.5
-		if publico and m.niebla.oculta(centro) and not m.luz.visible(centro): continue
+		if publico and m.niebla.oculta(centro): continue
 		var a := base+ab[0]*escala
 		var b := base+ab[1]*escala
 		var extremo := a+(b-a).orthogonal() if p.abierta else b

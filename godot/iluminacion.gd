@@ -107,11 +107,15 @@ func visible(p: Vector2) -> bool:
 		if l.encendida and punto(l).distance_to(p)<l.radio*paso and libre(punto(l),p): return true
 	return false
 
-func preparar(capa: TextureRect, mascara: Texture2D, origen: Vector2, medida: Vector2, opacidad: float) -> void:
+func preparar(capa: TextureRect, mascara: Texture2D, origen: Vector2, medida: Vector2, opacidad: float, fondo: Texture2D = null, mostrar_fondo := true) -> void:
 	capa.position = origen
 	capa.size = medida
 	capa.texture = mascara
 	var mat := capa.material as ShaderMaterial
+	mat.set_shader_parameter("fondo_atenuado",fondo!=null)
+	mat.set_shader_parameter("fondo_visible",mostrar_fondo)
+	mat.set_shader_parameter("vision_dinamica",datos.activa)
+	if fondo!=null: mat.set_shader_parameter("mapa_fondo",fondo)
 	var fuentes := PackedVector4Array()
 	var tonos := PackedVector4Array()
 	var paredes := PackedVector4Array()

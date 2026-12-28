@@ -76,6 +76,27 @@ func cubrir(todo: bool) -> void:
 	preview.update(borrador)
 	confirmar()
 
+# Revela las casillas recorridas y dos casillas a cada lado de cada una.
+func revelar_recorridos(recorridos: Array, paso: float, origen: Vector2) -> bool:
+	if recorridos.is_empty() or borrador != null or paso <= 0: return false
+	iniciar()
+	for recorrido in recorridos:
+		var a: Vector2 = recorrido[0]
+		var b: Vector2 = recorrido[1]
+		var n := maxi(1,ceili(a.distance_to(b)/(paso*0.5)))
+		for i in range(n+1):
+			var celda := ((a.lerp(b,float(i)/n)-origen)/paso).floor()
+			var inicio := origen+(celda-Vector2(2,2))*paso
+			var fin := origen+(celda+Vector2(3,3))*paso
+			var minimo := Vector2i((inicio/mapa*LADO).floor()).clampi(0,LADO)
+			var maximo := Vector2i((fin/mapa*LADO).ceil()).clampi(0,LADO)
+			var caja := Rect2i(minimo,maximo-minimo).intersection(LIMITE)
+			if caja.has_area(): borrador.fill_rect(caja,Color.TRANSPARENT)
+	var anterior := estado
+	preview.update(borrador)
+	confirmar()
+	return estado != anterior
+
 func rectangulo(a: Vector2, b: Vector2, ocultar: bool) -> void:
 	var caja := Rect2i(pixel(a),pixel(b)-pixel(a)).abs()
 	caja.size += Vector2i.ONE

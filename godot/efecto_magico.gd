@@ -98,7 +98,7 @@ func dibujar(t: Control,base: Vector2,escala: float,publico: bool) -> void:
 	var b := base+impacto*escala
 	var r := radio*escala
 	if edad<0.26:
-		if reducido or (publico and mesa.niebla.oculta(desde) and not mesa.luz.visible(desde)): return
+		if reducido or (publico and mesa.niebla.oculta(desde)): return
 		for j in 16:
 			var p := a.lerp(b,maxf(0,edad/0.26-j*0.016))
 			resplandor(t,p,18-j*0.7,Color(tono,1-j/16.0))
@@ -137,7 +137,7 @@ func dibujar(t: Control,base: Vector2,escala: float,publico: bool) -> void:
 			resplandor(t,p,5+float(i%9),Color(tono,alfa))
 			t.draw_line(p,p-dir*(1-u)*7,Color(Color.WHITE,alfa),1.7,true)
 	for punto in puntos:
-		if publico and mesa.niebla.oculta(punto) and not mesa.luz.visible(punto): continue
+		if publico and mesa.niebla.oculta(punto): continue
 		var p := base+punto*escala
 		var h: float = mesa.config.paso*escala*0.5
 		t.draw_arc(p,h*(0.9+u*0.5),0,TAU,48,Color(tono,alfa),3,true)

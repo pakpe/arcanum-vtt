@@ -2,6 +2,7 @@ shader_type canvas_item;
 render_mode unshaded, blend_disabled;
 
 uniform sampler2D fondo : hint_screen_texture, repeat_disable, filter_nearest;
+uniform sampler2D mapa_fondo : repeat_disable, filter_linear;
 uniform vec4 luces[24];
 uniform vec4 tonos[24];
 uniform vec4 muros[64];
@@ -16,6 +17,9 @@ uniform float oscura;
 uniform float ambiente;
 uniform float opacidad;
 uniform bool animar;
+uniform bool fondo_atenuado;
+uniform bool fondo_visible;
+uniform bool vision_dinamica;
 
 float cruz(vec2 a, vec2 b) {
 	return a.x*b.y-a.y*b.x;
@@ -38,6 +42,7 @@ void fragment() {
 	vec2 p = UV*tam;
 	vec3 base = texture(fondo,SCREEN_UV).rgb;
 	float manual = 1.0-texture(TEXTURE,UV).a;
+	vec3 mapa_oculto = (fondo_visible ? texture(mapa_fondo,UV).rgb : vec3(0.0627,0.098,0.137))*0.30;
 	float dist = 10000.0;
 	for(int j=0;j<n_ojos;j++) {
 		float d = length(p-ojos[j])/paso;
@@ -72,6 +77,8 @@ void fragment() {
 		}
 	}
 	float visible = max(manual,alcance*max(nocturna,iluminada));
+	// En la proyección pública la visión nunca atraviesa la niebla persistente.
+	if (fondo_atenuado) visible = manual;
 	vec3 noche = mix(vec3(0.17,0.22,0.34),vec3(1.0),ambiente);
 	// Comprimir altas luces antes del halo para conservar la textura en mapas claros.
 	vec3 color = base*(noche+1.1*(1.0-exp(-luz))) + brillo;
@@ -79,6 +86,11 @@ void fragment() {
 	color = min(color,vec3(0.72))+0.28*(1.0-exp(-exceso/0.28));
 	float gris = dot(base,vec3(0.299,0.587,0.114));
 	color = mix(color,vec3(0.65,0.83,1.0)*gris*0.9,0.72*nocturna*(1.0-iluminada));
+	// El tratamiento de luz es el mismo para el máster y los jugadores.
 	vec3 secreto = (base*0.88+brillo*0.55)*(1.0-opacidad);
-	COLOR = vec4(mix(secreto,color,visible),1.0);
+	if (fondo_atenuado && !vision_dinamica) {
+		COLOR = vec4(mix(mapa_oculto,base,manual),1.0);
+	} else {
+		COLOR = vec4(mix(fondo_atenuado ? mapa_oculto : secreto,color,visible),1.0);
+	}
 }

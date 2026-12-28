@@ -50,6 +50,20 @@ func probar() -> void:
 		if not await esperar(func(): return observador.imagen!=null,"imagen pública"): return
 		var publica = observador.imagen.get_image()
 		publica.save_png("res://.godot/red.png")
+		# La ficha conserva sus colores en la imagen transmitida aunque cambie la luz.
+		var rect: Rect2 = m.proyeccion.vista(Vector2(960,540))
+		var punto := Vector2i(rect.position+m.posicion(f)/m.mapa.get_size()*rect.size)
+		var color_ficha: Color = publica.get_pixelv(punto)
+		m.luz.datos.animar = false
+		m.luz.datos.ambiente = 0.0
+		m.luz.datos.activa = true
+		m.marcar()
+		if not await esperar(func(): return observador.imagen.get_image().get_data()!=publica.get_data(),"actualizar iluminación remota"): return
+		var color_oscuro: Color = observador.imagen.get_image().get_pixelv(punto)
+		assert(absf(color_ficha.r-color_oscuro.r)<0.15 and absf(color_ficha.g-color_oscuro.g)<0.15 and absf(color_ficha.b-color_oscuro.b)<0.15)
+		m.luz.datos.activa = false
+		m.marcar()
+		if not await esperar(func(): return observador.imagen.get_image().get_data()==publica.get_data(),"restaurar iluminación remota"): return
 		m.escena.cronica = "OTRO SECRETO"
 		await create_timer(0.55).timeout
 		assert(observador.imagen.get_image().get_data()==publica.get_data())
